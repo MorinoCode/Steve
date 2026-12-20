@@ -1,0 +1,1 @@
+voice assistant,ai,assistant,wake word,local ai,offline,shortcuts,widget,calendar,weather

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Steve</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.steve.assistant</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>steve</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>message</string>
+		<string>mailto</string>
+		<string>maps</string>
+		<string>sms</string>
+		<string>calshow</string>
+		<string>mobilenotes</string>
+		<string>x-apple-reminderkit</string>
+		<string>music</string>
+		<string>facetime</string>
+		<string>shortcuts</string>
+		<string>weather</string>
+		<string>photos-redirect</string>
+		<string>itms-apps</string>
+		<string>podcasts</string>
+		<string>googlechrome</string>
+		<string>x-apple.systempreferences</string>
+	</array>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Steve reads and creates calendar events when you ask it to manage your schedule.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Steve reads and creates calendar events when you ask it to manage your schedule.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Steve looks up contacts when you ask it to draft a message or email.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Steve. All rights reserved.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Steve uses your location to give local weather and transit answers.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Steve listens to your voice when you tap the mic or use the wake word, so it can understand your requests.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Steve reads and creates reminders when you ask it to manage your to-dos.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Steve reads and creates reminders when you ask it to manage your to-dos.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Steve transcribes your speech on device to understand your voice requests.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
+	<true/>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# Xcode user and build data
+xcuserdata/
+*.xcuserstate
+*.xcresult
+DerivedData/
+build/
+
+# Swift Package Manager build data
+.build/
+.swiftpm/
+
+# Local environment and signing secrets
+.env
+.env.*
+*.p12
+*.p8
+*.pem
+*.key
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# Logs
+*.log

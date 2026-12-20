@@ -1,0 +1,44 @@
+Steve is a voice assistant built for iPhone, iPad, and Mac. Talk or type, and Steve answers with a cool, playful personality, a natural human-like voice, and a playful, Pixar-style full-body 3D Steve companion (round glasses, black turtleneck, hands, sneakers, purple aura) in a dark purple interface.
+
+ON-DEVICE FIRST
+Steve uses Apple Intelligence (Foundation Models) when available, then an MLX local model on Apple Silicon. If you choose, you can also connect an OpenAI-compatible cloud endpoint with your own API key. Cloud is off by default, and microphone audio is never sent to that endpoint.
+
+THINGS STEVE CAN DO
+- Answer questions and keep conversation history
+- Check weather (WeatherKit where available, with a clearly labeled fallback)
+- Find transit and metro routes
+- Open apps and links on iPhone, iPad, and Mac: Google Chrome, Safari, Mail, Maps, Photos, Notes, Calendar, Messages, Reminders, Music, FaceTime, Shortcuts, App Store, Podcasts, Weather, Finder, System Settings, Calculator, or a website domain like example.com
+- Simple spoken commands like “Open Google Chrome” or “Calculator ro baz kon” open the app directly
+- Direct commands also open websites, search the web, play or pause music, open macOS Settings panes, and create events or reminders with your approval
+- Help find and open official ticket or shopping pages for you to review; you approve the link and finish payment yourself
+- On Mac, Computer Use reads visible screen text with OCR and can click, type, scroll, and press keys when you allow each action (needs Screen Recording and Accessibility permission)
+- Draft messages and emails for you to review and send
+- Read and create calendar events and reminders
+- Search the web with DuckDuckGo or your own endpoint
+
+YOU STAY IN CONTROL
+- Before Steve creates a calendar event or reminder, opens a message draft, or opens a link, it shows the exact action and asks for your approval. If you do not answer, the action does not run.
+- API keys stay in the Keychain.
+- On-Device Only mode makes no inference network requests.
+- Privacy details are in Settings, and you can clear conversation history at any time.
+
+MADE FOR APPLE
+- Voice input with on-device speech recognition in English or Persian
+- Spoken-style answers in 1–2 short sentences, sentence-by-sentence natural voice playback, and Stop Speaking or voice interruption (Mac)
+- Replies follow your language (English, Persian, or Finglish); Persian replies are checked and retried with a clear Persian fallback when a small local model output is unusable (common small talk, identity, math, and direct commands are answered without the model), and use an Apple Persian system voice
+- On-device memory of facts like your name and preferences, with review and delete controls in Settings
+- Wake word support: say “Steve” or “Hey Steve” after allowing Microphone and Speech Recognition, while the app is open
+- Siri Shortcut: say “Hey Siri, talk to Steve” to open Steve and start listening even when the app is closed
+- Home Screen, Lock Screen, and Control Center access
+- Live Activities and Siri Shortcuts
+- Customizable 3D Steve: presets, round glasses, black turtleneck or crew-neck, studio aura, lighting colors, and voice
+- Natural on-device neural voice (Kokoro) with eight voices, download progress with a “Use System Voice Meanwhile” option, plus Apple Siri Natural, Premium, and Enhanced system voices as fallback; speaking-rate control for both and pitch for system voices
+- Local MLX model recommendation: Qwen3 4B Instruct 2507 on devices with 16 GB of RAM or more for better answers and clearer Persian/Finglish (used automatically for Persian and Finglish when downloaded), with Qwen 2.5 1.5B as the fast fallback; with cloud fallback enabled, Persian and Finglish requests prefer cloud
+- Keeps listening for about 7 seconds after each reply so you can follow up without repeating the wake word (can be turned off in Settings)
+- Cool, quick-witted personality that lands a short clever joke when it fits, with Warm, Concise, Playful, and Visionary tones plus custom instructions
+- Steve stands on a sleek hologram dock in a fixed stage at the top of the Steve tab, so he never covers the chat
+- On Mac, call Steve onto your desktop from the menu bar or with ⌘⇧C: he arrives at a random spot with a new entrance animation, stays in place with gentle idle motion, and glides off-screen and hides when you click him
+- Tap Steve to make him hop; he moves his mouth, gestures with his hands, and nods while he speaks, with sparkles, thought dots, and sound bars that follow his voice
+- iCloud sync when signed in to iCloud
+
+Requires iOS 18 or later on iPhone and iPad, or macOS 15 or later on Mac. On-device MLX models need sufficient memory and download once from Hugging Face. Cloud features need your own OpenAI-compatible endpoint and key.

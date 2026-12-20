@@ -1,0 +1,1234 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		04AE1603D1BD439C08329B5A /* SteveIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CCB9543FCDC3E603C482DC4 /* SteveIntents.swift */; };
+		0746FB77A9FC8FE27F215579 /* hello-steve.wav in Resources */ = {isa = PBXBuildFile; fileRef = 2F1A2C225DE9BDDC5B607527 /* hello-steve.wav */; };
+		0794A4015A399AA90778770E /* AppleWeatherAttributionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBCBAC1EB0EC68FF6DEEE700 /* AppleWeatherAttributionView.swift */; };
+		0CA5B4F71412D085F1EEC0E3 /* SteveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04A9976FB0B587DF5D5713DA /* SteveApp.swift */; };
+		1105C1F8E0C4AB35B09981CD /* SteveShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EAA1BAC52AD9D407773A1585 /* SteveShare.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1631D618199E26EFB909B061 /* AppDelegate_macOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D76A3F5528456D8A1BD5DEE /* AppDelegate_macOS.swift */; };
+		1BBB200EF099D86D3CF1806F /* SteveQuickAskControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 962BD0BDD487419118381F4D /* SteveQuickAskControl.swift */; };
+		1DE5857EB054604ADA00E5BD /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C7DE355774F313FFBEDC12B /* RootView.swift */; };
+		28A966284F6D170FEAFE8BC7 /* SteveLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86CF909430E4B06D1C0F2A3B /* SteveLiveActivityWidget.swift */; };
+		2958D02A3AA86EA3D3AA5D4D /* SteveCore in Frameworks */ = {isa = PBXBuildFile; productRef = 49495CB8BA15403045FD4608 /* SteveCore */; };
+		2C44FC849DB54E20C6D34053 /* AppDelegate_iOS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35B954C0E0A5BC37072D6A6F /* AppDelegate_iOS.swift */; };
+		3FD6D2F3B246E96DE8885BE3 /* SteveShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B97FC8B08731D89F8010C38 /* SteveShortcuts.swift */; };
+		3FEFDFDAA9C1B840DE60A5A8 /* CustomizationStudioView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE5BD76DF849A50E2651FDE7 /* CustomizationStudioView.swift */; };
+		547A560FD716421EBFE1A517 /* SteveTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92E86169599FC2E57653538E /* SteveTheme.swift */; };
+		5A5AEA71B00A982AB2DA3521 /* SteveVoice in Frameworks */ = {isa = PBXBuildFile; productRef = AFCE54A8F9380223055C000F /* SteveVoice */; };
+		699D71F1C6BA3BE7741D2453 /* SteveIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CCB9543FCDC3E603C482DC4 /* SteveIntents.swift */; };
+		716F39FDBA8490BC135CBCDE /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 7014F68E8742368A9089E991 /* PrivacyInfo.xcprivacy */; };
+		757498DA396996DA03A97A84 /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84EE3E0099284A2E390E666A /* AssistantView.swift */; };
+		8384D485CD506AF984FD9AFB /* SteveLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E01FB0BB12F3244570794887 /* SteveLiveActivity.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		84FB6CE943474442CBBF3E37 /* SteveWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9DDCD9A8D3F74E489851B939 /* SteveWidgets.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		86C5A2DC0BC8B8325E350C3E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C4B6BAF27A0BF4077898CBB /* SettingsView.swift */; };
+		89417877A945E5B5E438906F /* SteveCore in Frameworks */ = {isa = PBXBuildFile; productRef = D6D0CFDCFA2CB460D4CA9DAA /* SteveCore */; };
+		8DD3E301DF43A0924F8581C0 /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B6A870C31BC1430B468746 /* SettingsStore.swift */; };
+		8F118B01D1257437D10031AA /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3CA874BAD7905F988A055D2 /* LiveActivityController.swift */; };
+		8F4B378930384A54C483821E /* SteveMacUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAAEE0F6617416583057BA52 /* SteveMacUITests.swift */; };
+		A571ED6E8581473BB20DFE46 /* SteveAvatarWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F42C39C53FF32E2A5753925D /* SteveAvatarWidget.swift */; };
+		C5A8B9A4E9812ABF5DA947E8 /* AppServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = E75C521FD7F27989BA4EF49A /* AppServices.swift */; };
+		C5FB6B25EB5E571717C8C636 /* SteveAvatar3D in Frameworks */ = {isa = PBXBuildFile; productRef = 8AE826533B858022EDC6ADA6 /* SteveAvatar3D */; };
+		D3EA6C6B45E1C1C6300E613C /* SystemActionExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F74FEEEE288245FAAB3E2D /* SystemActionExecutor.swift */; };
+		D7375DA4D64D59F7D27AD0EC /* SteveWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0666FCB782067B2B3878364 /* SteveWidgetsBundle.swift */; };
+		DBD1FD19D2340986D8149AAC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BEE63AF8CF053496C62593B9 /* Assets.xcassets */; };
+		E045C4D549104517CCD92625 /* SteveVoice in Frameworks */ = {isa = PBXBuildFile; productRef = 2C1BEBC39C08ABCE1F18A86F /* SteveVoice */; };
+		E308AD51B4EB6661BF2C9CEC /* SpeechRecognitionMacUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E5DB3779CEB59F83B5D0FEC /* SpeechRecognitionMacUITests.swift */; };
+		E635110D50BDEB24E70EACE5 /* SteveTools in Frameworks */ = {isa = PBXBuildFile; productRef = 5DF36B8E16BF908DE1B5B60A /* SteveTools */; };
+		E6843ED8AB55F9B2B29A948C /* FloatingAssistantContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB5907D01492A2E8FD67DFC9 /* FloatingAssistantContent.swift */; };
+		E72A8886F171BD2A7DFC2AF8 /* SteveCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80AD3164FEA55D6CF196C173 /* SteveCard.swift */; };
+		EA1926A34CB6AD0D6AF9852D /* SteveAI in Frameworks */ = {isa = PBXBuildFile; productRef = E0E8E34EA3A992D68071B51F /* SteveAI */; };
+		ECBB65136073065AA0152F6E /* SteveCore in Frameworks */ = {isa = PBXBuildFile; productRef = D2DB7AB464EA25FE6537C460 /* SteveCore */; };
+		EFF97278258CC37C5EE0F8C9 /* AssistantViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5AB40A796F849B7646B0E1 /* AssistantViewModel.swift */; };
+		F1E77130933670C886B1893C /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F8E01F53307C2A20377A9D /* ShareViewController.swift */; };
+		F5891C833532F5394DFA1F99 /* SteveUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03AEBB7AA4F05FA6239DE1F7 /* SteveUITests.swift */; };
+		FA12F1508C6DC222CEF6E97D /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8BC3EAE10CF07A0CA6A88B /* OnboardingView.swift */; };
+		FB39382B918CE28B1150D2C2 /* SteveCore in Frameworks */ = {isa = PBXBuildFile; productRef = EE798755CEE5DB7ACB2C4085 /* SteveCore */; };
+		FCD6F06A5D316642C412915C /* ActionApprovalCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E459F57AA8B397DBF3056923 /* ActionApprovalCenter.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9B22F32F479E7EF40B38A484 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C8586A9067D0CB555250C53B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6B0E97594EC96D560AB55920;
+			remoteInfo = SteveShare;
+		};
+		BA2A73ACE6936D4AD7DA4181 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C8586A9067D0CB555250C53B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 18EC4495B4EBC29D8283E87F;
+			remoteInfo = SteveWidgets;
+		};
+		F684DC65CF7B11214ABF3CD1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C8586A9067D0CB555250C53B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 36143A0ABA8F952DDC4E69E4;
+			remoteInfo = SteveLiveActivity;
+		};
+		FA969DFA1A6C62A5D32F8BA0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C8586A9067D0CB555250C53B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DB59329B7B0D51C159DE5097;
+			remoteInfo = Steve;
+		};
+		FE168B63AE0D983C49F87CFB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C8586A9067D0CB555250C53B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DB59329B7B0D51C159DE5097;
+			remoteInfo = Steve;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		1D55771EAC224842FE66BEC9 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				84FB6CE943474442CBBF3E37 /* SteveWidgets.appex in Embed Foundation Extensions */,
+				8384D485CD506AF984FD9AFB /* SteveLiveActivity.appex in Embed Foundation Extensions */,
+				1105C1F8E0C4AB35B09981CD /* SteveShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		00F74FEEEE288245FAAB3E2D /* SystemActionExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemActionExecutor.swift; sourceTree = "<group>"; };
+		03AEBB7AA4F05FA6239DE1F7 /* SteveUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveUITests.swift; sourceTree = "<group>"; };
+		04A9976FB0B587DF5D5713DA /* SteveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveApp.swift; sourceTree = "<group>"; };
+		07F8E01F53307C2A20377A9D /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		0863885AC023EFAE534D43BB /* SteveTools */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SteveTools; path = Packages/SteveTools; sourceTree = SOURCE_ROOT; };
+		0C4B6BAF27A0BF4077898CBB /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		0CCB9543FCDC3E603C482DC4 /* SteveIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveIntents.swift; sourceTree = "<group>"; };
+		0DB4293E9FD3DA1344D35146 /* SteveVoice */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SteveVoice; path = Packages/SteveVoice; sourceTree = SOURCE_ROOT; };
+		0F71727946E16D1B6DDF600F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2271318CBB2B61A2AA177BF4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		24B6A870C31BC1430B468746 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
+		2C7DE355774F313FFBEDC12B /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		2D76A3F5528456D8A1BD5DEE /* AppDelegate_macOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate_macOS.swift; sourceTree = "<group>"; };
+		2F1A2C225DE9BDDC5B607527 /* hello-steve.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "hello-steve.wav"; sourceTree = "<group>"; };
+		35B954C0E0A5BC37072D6A6F /* AppDelegate_iOS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate_iOS.swift; sourceTree = "<group>"; };
+		365385D1F9817DA5CAE9A98F /* SteveAvatar3D */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SteveAvatar3D; path = Packages/SteveAvatar3D; sourceTree = SOURCE_ROOT; };
+		3B5AB40A796F849B7646B0E1 /* AssistantViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantViewModel.swift; sourceTree = "<group>"; };
+		3E21E590513C8592C213B368 /* SteveCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SteveCore; path = Packages/SteveCore; sourceTree = SOURCE_ROOT; };
+		4421D3F55EB2783BA4D25790 /* SteveAI */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SteveAI; path = Packages/SteveAI; sourceTree = SOURCE_ROOT; };
+		4E5DB3779CEB59F83B5D0FEC /* SpeechRecognitionMacUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecognitionMacUITests.swift; sourceTree = "<group>"; };
+		589897E304D1278A8FC798BD /* SteveMacUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SteveMacUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7014F68E8742368A9089E991 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		80AD3164FEA55D6CF196C173 /* SteveCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveCard.swift; sourceTree = "<group>"; };
+		84EE3E0099284A2E390E666A /* AssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantView.swift; sourceTree = "<group>"; };
+		86CF909430E4B06D1C0F2A3B /* SteveLiveActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveLiveActivityWidget.swift; sourceTree = "<group>"; };
+		92E86169599FC2E57653538E /* SteveTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveTheme.swift; sourceTree = "<group>"; };
+		962BD0BDD487419118381F4D /* SteveQuickAskControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveQuickAskControl.swift; sourceTree = "<group>"; };
+		9B8BC3EAE10CF07A0CA6A88B /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		9B97FC8B08731D89F8010C38 /* SteveShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveShortcuts.swift; sourceTree = "<group>"; };
+		9DDCD9A8D3F74E489851B939 /* SteveWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SteveWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BEE63AF8CF053496C62593B9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C0666FCB782067B2B3878364 /* SteveWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveWidgetsBundle.swift; sourceTree = "<group>"; };
+		C3CA874BAD7905F988A055D2 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
+		CAAEE0F6617416583057BA52 /* SteveMacUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveMacUITests.swift; sourceTree = "<group>"; };
+		CE1B2A4FEF8662617E1E150C /* SteveUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SteveUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DBCBAC1EB0EC68FF6DEEE700 /* AppleWeatherAttributionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleWeatherAttributionView.swift; sourceTree = "<group>"; };
+		DE5BD76DF849A50E2651FDE7 /* CustomizationStudioView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomizationStudioView.swift; sourceTree = "<group>"; };
+		E01FB0BB12F3244570794887 /* SteveLiveActivity.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SteveLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E459F57AA8B397DBF3056923 /* ActionApprovalCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionApprovalCenter.swift; sourceTree = "<group>"; };
+		E75C521FD7F27989BA4EF49A /* AppServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppServices.swift; sourceTree = "<group>"; };
+		EAA1BAC52AD9D407773A1585 /* SteveShare.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SteveShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		EB5907D01492A2E8FD67DFC9 /* FloatingAssistantContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingAssistantContent.swift; sourceTree = "<group>"; };
+		EEED33128D114A00CE912D90 /* Steve.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Steve.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F42C39C53FF32E2A5753925D /* SteveAvatarWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SteveAvatarWidget.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2A38AEEBBE3DC2344FC928A6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FB39382B918CE28B1150D2C2 /* SteveCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		743A8CE865CFA8972EEF9CEA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E045C4D549104517CCD92625 /* SteveVoice in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		85C10AEA9F53E8434580A4B5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2958D02A3AA86EA3D3AA5D4D /* SteveCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		869D1C1B12AC4A6E7870CF3C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ECBB65136073065AA0152F6E /* SteveCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8BB4D232D0E78FEBC486C183 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				89417877A945E5B5E438906F /* SteveCore in Frameworks */,
+				EA1926A34CB6AD0D6AF9852D /* SteveAI in Frameworks */,
+				E635110D50BDEB24E70EACE5 /* SteveTools in Frameworks */,
+				5A5AEA71B00A982AB2DA3521 /* SteveVoice in Frameworks */,
+				C5FB6B25EB5E571717C8C636 /* SteveAvatar3D in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		11B0AED5EB9AEA4C95D1D5B5 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BEE63AF8CF053496C62593B9 /* Assets.xcassets */,
+				7014F68E8742368A9089E991 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		2BAF78B739830BFA5DD267DF /* SteveLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				0F71727946E16D1B6DDF600F /* Info.plist */,
+				86CF909430E4B06D1C0F2A3B /* SteveLiveActivityWidget.swift */,
+			);
+			path = SteveLiveActivity;
+			sourceTree = "<group>";
+		};
+		3CFF899CA9C7684B205F9BE8 /* SteveWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				2271318CBB2B61A2AA177BF4 /* Info.plist */,
+				F42C39C53FF32E2A5753925D /* SteveAvatarWidget.swift */,
+				962BD0BDD487419118381F4D /* SteveQuickAskControl.swift */,
+				C0666FCB782067B2B3878364 /* SteveWidgetsBundle.swift */,
+			);
+			path = SteveWidgets;
+			sourceTree = "<group>";
+		};
+		3FAF6B04E21A75487EA1D57D /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				65AD5169399635799611AE93 /* SteveAppIntents */,
+				2BAF78B739830BFA5DD267DF /* SteveLiveActivity */,
+				C614B98D6002365C998FA8DD /* SteveShare */,
+				3CFF899CA9C7684B205F9BE8 /* SteveWidgets */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		47026C608BFE87DCE198579E /* AssistantOverlay */ = {
+			isa = PBXGroup;
+			children = (
+				84EE3E0099284A2E390E666A /* AssistantView.swift */,
+				3B5AB40A796F849B7646B0E1 /* AssistantViewModel.swift */,
+				EB5907D01492A2E8FD67DFC9 /* FloatingAssistantContent.swift */,
+				C3CA874BAD7905F988A055D2 /* LiveActivityController.swift */,
+			);
+			path = AssistantOverlay;
+			sourceTree = "<group>";
+		};
+		65AD5169399635799611AE93 /* SteveAppIntents */ = {
+			isa = PBXGroup;
+			children = (
+				0CCB9543FCDC3E603C482DC4 /* SteveIntents.swift */,
+				9B97FC8B08731D89F8010C38 /* SteveShortcuts.swift */,
+			);
+			path = SteveAppIntents;
+			sourceTree = "<group>";
+		};
+		6B4213F63F55A0CD657A5523 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EEED33128D114A00CE912D90 /* Steve.app */,
+				E01FB0BB12F3244570794887 /* SteveLiveActivity.appex */,
+				589897E304D1278A8FC798BD /* SteveMacUITests.xctest */,
+				EAA1BAC52AD9D407773A1585 /* SteveShare.appex */,
+				CE1B2A4FEF8662617E1E150C /* SteveUITests.xctest */,
+				9DDCD9A8D3F74E489851B939 /* SteveWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6D49E85D908FB964AEE1F30D /* CustomizationStudio */ = {
+			isa = PBXGroup;
+			children = (
+				DE5BD76DF849A50E2651FDE7 /* CustomizationStudioView.swift */,
+			);
+			path = CustomizationStudio;
+			sourceTree = "<group>";
+		};
+		79824F7752DBE02699FF6CF7 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				03AEBB7AA4F05FA6239DE1F7 /* SteveUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		816A55D3721724B03EB4651A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				35B954C0E0A5BC37072D6A6F /* AppDelegate_iOS.swift */,
+				2D76A3F5528456D8A1BD5DEE /* AppDelegate_macOS.swift */,
+				2C7DE355774F313FFBEDC12B /* RootView.swift */,
+				04A9976FB0B587DF5D5713DA /* SteveApp.swift */,
+				11B0AED5EB9AEA4C95D1D5B5 /* Resources */,
+				F5D8227924343EDEC9255AB2 /* Services */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		A28F1DA8F2FBDB9FBA373D6C = {
+			isa = PBXGroup;
+			children = (
+				816A55D3721724B03EB4651A /* App */,
+				3FAF6B04E21A75487EA1D57D /* Extensions */,
+				F16EB84B398307C7DF0A5EBA /* Features */,
+				E75E701579C66F18EB608934 /* Packages */,
+				79824F7752DBE02699FF6CF7 /* UITests */,
+				BCEA1E3BB689169271B09687 /* UITestsMac */,
+				6B4213F63F55A0CD657A5523 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BCEA1E3BB689169271B09687 /* UITestsMac */ = {
+			isa = PBXGroup;
+			children = (
+				4E5DB3779CEB59F83B5D0FEC /* SpeechRecognitionMacUITests.swift */,
+				CAAEE0F6617416583057BA52 /* SteveMacUITests.swift */,
+				E723B5266D85AD34B1411F41 /* Resources */,
+			);
+			path = UITestsMac;
+			sourceTree = "<group>";
+		};
+		C614B98D6002365C998FA8DD /* SteveShare */ = {
+			isa = PBXGroup;
+			children = (
+				07F8E01F53307C2A20377A9D /* ShareViewController.swift */,
+			);
+			path = SteveShare;
+			sourceTree = "<group>";
+		};
+		E5CE1C0DB9C9595CD0A2E883 /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				9B8BC3EAE10CF07A0CA6A88B /* OnboardingView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		E723B5266D85AD34B1411F41 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				2F1A2C225DE9BDDC5B607527 /* hello-steve.wav */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		E75E701579C66F18EB608934 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				4421D3F55EB2783BA4D25790 /* SteveAI */,
+				365385D1F9817DA5CAE9A98F /* SteveAvatar3D */,
+				3E21E590513C8592C213B368 /* SteveCore */,
+				0863885AC023EFAE534D43BB /* SteveTools */,
+				0DB4293E9FD3DA1344D35146 /* SteveVoice */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		ECF261D32E6A69ABBCA03DA8 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				0C4B6BAF27A0BF4077898CBB /* SettingsView.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		ED37F4985077D030B0B29805 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				DBCBAC1EB0EC68FF6DEEE700 /* AppleWeatherAttributionView.swift */,
+				80AD3164FEA55D6CF196C173 /* SteveCard.swift */,
+				92E86169599FC2E57653538E /* SteveTheme.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		F16EB84B398307C7DF0A5EBA /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				47026C608BFE87DCE198579E /* AssistantOverlay */,
+				6D49E85D908FB964AEE1F30D /* CustomizationStudio */,
+				E5CE1C0DB9C9595CD0A2E883 /* Onboarding */,
+				ECF261D32E6A69ABBCA03DA8 /* Settings */,
+				ED37F4985077D030B0B29805 /* Shared */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		F5D8227924343EDEC9255AB2 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				E459F57AA8B397DBF3056923 /* ActionApprovalCenter.swift */,
+				E75C521FD7F27989BA4EF49A /* AppServices.swift */,
+				24B6A870C31BC1430B468746 /* SettingsStore.swift */,
+				00F74FEEEE288245FAAB3E2D /* SystemActionExecutor.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		18EC4495B4EBC29D8283E87F /* SteveWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 12CC1FC5A802471FBEA5F7DD /* Build configuration list for PBXNativeTarget "SteveWidgets" */;
+			buildPhases = (
+				64C78DE871FE6B7D672BC20A /* Sources */,
+				85C10AEA9F53E8434580A4B5 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SteveWidgets;
+			packageProductDependencies = (
+				49495CB8BA15403045FD4608 /* SteveCore */,
+			);
+			productName = SteveWidgets;
+			productReference = 9DDCD9A8D3F74E489851B939 /* SteveWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		36143A0ABA8F952DDC4E69E4 /* SteveLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F965AF6D5A3B1F093C038704 /* Build configuration list for PBXNativeTarget "SteveLiveActivity" */;
+			buildPhases = (
+				6E846A1C40FEB39F59EA0B52 /* Sources */,
+				2A38AEEBBE3DC2344FC928A6 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SteveLiveActivity;
+			packageProductDependencies = (
+				EE798755CEE5DB7ACB2C4085 /* SteveCore */,
+			);
+			productName = SteveLiveActivity;
+			productReference = E01FB0BB12F3244570794887 /* SteveLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		6B0E97594EC96D560AB55920 /* SteveShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F63A17F09D52CBB940936D53 /* Build configuration list for PBXNativeTarget "SteveShare" */;
+			buildPhases = (
+				6C2F7E432065F48680A2D149 /* Sources */,
+				869D1C1B12AC4A6E7870CF3C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SteveShare;
+			packageProductDependencies = (
+				D2DB7AB464EA25FE6537C460 /* SteveCore */,
+			);
+			productName = SteveShare;
+			productReference = EAA1BAC52AD9D407773A1585 /* SteveShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9460909B9A483BA175C48647 /* SteveUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D7F97F5B73C3CB842F98491 /* Build configuration list for PBXNativeTarget "SteveUITests" */;
+			buildPhases = (
+				18EED8E3BD4CCBA9F4CE5CFC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				9E1699C4D68CB37D7AE37639 /* PBXTargetDependency */,
+			);
+			name = SteveUITests;
+			packageProductDependencies = (
+			);
+			productName = SteveUITests;
+			productReference = CE1B2A4FEF8662617E1E150C /* SteveUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		DB59329B7B0D51C159DE5097 /* Steve */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BFD0DE4AC732EA571A09DC92 /* Build configuration list for PBXNativeTarget "Steve" */;
+			buildPhases = (
+				F3C8FC67A745CAB01C1B0653 /* Sources */,
+				0FF956F6029FD211A84F28B8 /* Resources */,
+				8BB4D232D0E78FEBC486C183 /* Frameworks */,
+				1D55771EAC224842FE66BEC9 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CFD500D4DD1FDD910BDF30FA /* PBXTargetDependency */,
+				E6B1F3ADCA22B769E215816E /* PBXTargetDependency */,
+				A53043F1DFC968FCF8AB58BA /* PBXTargetDependency */,
+			);
+			name = Steve;
+			packageProductDependencies = (
+				D6D0CFDCFA2CB460D4CA9DAA /* SteveCore */,
+				E0E8E34EA3A992D68071B51F /* SteveAI */,
+				5DF36B8E16BF908DE1B5B60A /* SteveTools */,
+				AFCE54A8F9380223055C000F /* SteveVoice */,
+				8AE826533B858022EDC6ADA6 /* SteveAvatar3D */,
+			);
+			productName = Steve;
+			productReference = EEED33128D114A00CE912D90 /* Steve.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E5E15A4574584DD8916AF712 /* SteveMacUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DF5DA8FBDA945A02864BF099 /* Build configuration list for PBXNativeTarget "SteveMacUITests" */;
+			buildPhases = (
+				A6B8F78D86549FABF9B9D65D /* Sources */,
+				AB94D0271EDABBEC7BDE4EB1 /* Resources */,
+				743A8CE865CFA8972EEF9CEA /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0B490FC8AD54C366B69CCFF8 /* PBXTargetDependency */,
+			);
+			name = SteveMacUITests;
+			packageProductDependencies = (
+				2C1BEBC39C08ABCE1F18A86F /* SteveVoice */,
+			);
+			productName = SteveMacUITests;
+			productReference = 589897E304D1278A8FC798BD /* SteveMacUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C8586A9067D0CB555250C53B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					18EC4495B4EBC29D8283E87F = {
+						DevelopmentTeam = 4U8B6S6F8A;
+						ProvisioningStyle = Automatic;
+					};
+					36143A0ABA8F952DDC4E69E4 = {
+						DevelopmentTeam = 4U8B6S6F8A;
+						ProvisioningStyle = Automatic;
+					};
+					6B0E97594EC96D560AB55920 = {
+						DevelopmentTeam = 4U8B6S6F8A;
+						ProvisioningStyle = Automatic;
+					};
+					9460909B9A483BA175C48647 = {
+						DevelopmentTeam = 4U8B6S6F8A;
+						ProvisioningStyle = Automatic;
+						TestTargetID = DB59329B7B0D51C159DE5097;
+					};
+					DB59329B7B0D51C159DE5097 = {
+						DevelopmentTeam = 4U8B6S6F8A;
+						ProvisioningStyle = Automatic;
+					};
+					E5E15A4574584DD8916AF712 = {
+						DevelopmentTeam = 4U8B6S6F8A;
+						ProvisioningStyle = Manual;
+						TestTargetID = DB59329B7B0D51C159DE5097;
+					};
+				};
+			};
+			buildConfigurationList = 3CEBA4518A700F79D1C7156A /* Build configuration list for PBXProject "Steve" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A28F1DA8F2FBDB9FBA373D6C;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				BF25E4014291E12C33012FCC /* XCLocalSwiftPackageReference "Packages/SteveAI" */,
+				547B17169C2549142EB0C3F0 /* XCLocalSwiftPackageReference "Packages/SteveAvatar3D" */,
+				D130E60FFC36F74B333E35B8 /* XCLocalSwiftPackageReference "Packages/SteveCore" */,
+				03131F2FB9EC2C2965B476B2 /* XCLocalSwiftPackageReference "Packages/SteveTools" */,
+				E0CD7355645D7A97F991942C /* XCLocalSwiftPackageReference "Packages/SteveVoice" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6B4213F63F55A0CD657A5523 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				DB59329B7B0D51C159DE5097 /* Steve */,
+				9460909B9A483BA175C48647 /* SteveUITests */,
+				E5E15A4574584DD8916AF712 /* SteveMacUITests */,
+				6B0E97594EC96D560AB55920 /* SteveShare */,
+				18EC4495B4EBC29D8283E87F /* SteveWidgets */,
+				36143A0ABA8F952DDC4E69E4 /* SteveLiveActivity */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0FF956F6029FD211A84F28B8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DBD1FD19D2340986D8149AAC /* Assets.xcassets in Resources */,
+				716F39FDBA8490BC135CBCDE /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB94D0271EDABBEC7BDE4EB1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0746FB77A9FC8FE27F215579 /* hello-steve.wav in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		18EED8E3BD4CCBA9F4CE5CFC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F5891C833532F5394DFA1F99 /* SteveUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		64C78DE871FE6B7D672BC20A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A571ED6E8581473BB20DFE46 /* SteveAvatarWidget.swift in Sources */,
+				04AE1603D1BD439C08329B5A /* SteveIntents.swift in Sources */,
+				1BBB200EF099D86D3CF1806F /* SteveQuickAskControl.swift in Sources */,
+				D7375DA4D64D59F7D27AD0EC /* SteveWidgetsBundle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6C2F7E432065F48680A2D149 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F1E77130933670C886B1893C /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E846A1C40FEB39F59EA0B52 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				28A966284F6D170FEAFE8BC7 /* SteveLiveActivityWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A6B8F78D86549FABF9B9D65D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E308AD51B4EB6661BF2C9CEC /* SpeechRecognitionMacUITests.swift in Sources */,
+				8F4B378930384A54C483821E /* SteveMacUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3C8FC67A745CAB01C1B0653 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FCD6F06A5D316642C412915C /* ActionApprovalCenter.swift in Sources */,
+				2C44FC849DB54E20C6D34053 /* AppDelegate_iOS.swift in Sources */,
+				1631D618199E26EFB909B061 /* AppDelegate_macOS.swift in Sources */,
+				C5A8B9A4E9812ABF5DA947E8 /* AppServices.swift in Sources */,
+				0794A4015A399AA90778770E /* AppleWeatherAttributionView.swift in Sources */,
+				757498DA396996DA03A97A84 /* AssistantView.swift in Sources */,
+				EFF97278258CC37C5EE0F8C9 /* AssistantViewModel.swift in Sources */,
+				3FEFDFDAA9C1B840DE60A5A8 /* CustomizationStudioView.swift in Sources */,
+				E6843ED8AB55F9B2B29A948C /* FloatingAssistantContent.swift in Sources */,
+				8F118B01D1257437D10031AA /* LiveActivityController.swift in Sources */,
+				FA12F1508C6DC222CEF6E97D /* OnboardingView.swift in Sources */,
+				1DE5857EB054604ADA00E5BD /* RootView.swift in Sources */,
+				8DD3E301DF43A0924F8581C0 /* SettingsStore.swift in Sources */,
+				86C5A2DC0BC8B8325E350C3E /* SettingsView.swift in Sources */,
+				0CA5B4F71412D085F1EEC0E3 /* SteveApp.swift in Sources */,
+				E72A8886F171BD2A7DFC2AF8 /* SteveCard.swift in Sources */,
+				699D71F1C6BA3BE7741D2453 /* SteveIntents.swift in Sources */,
+				3FD6D2F3B246E96DE8885BE3 /* SteveShortcuts.swift in Sources */,
+				547A560FD716421EBFE1A517 /* SteveTheme.swift in Sources */,
+				D3EA6C6B45E1C1C6300E613C /* SystemActionExecutor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0B490FC8AD54C366B69CCFF8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DB59329B7B0D51C159DE5097 /* Steve */;
+			targetProxy = FA969DFA1A6C62A5D32F8BA0 /* PBXContainerItemProxy */;
+		};
+		9E1699C4D68CB37D7AE37639 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DB59329B7B0D51C159DE5097 /* Steve */;
+			targetProxy = FE168B63AE0D983C49F87CFB /* PBXContainerItemProxy */;
+		};
+		A53043F1DFC968FCF8AB58BA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 6B0E97594EC96D560AB55920 /* SteveShare */;
+			targetProxy = 9B22F32F479E7EF40B38A484 /* PBXContainerItemProxy */;
+		};
+		CFD500D4DD1FDD910BDF30FA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 18EC4495B4EBC29D8283E87F /* SteveWidgets */;
+			targetProxy = BA2A73ACE6936D4AD7DA4181 /* PBXContainerItemProxy */;
+		};
+		E6B1F3ADCA22B769E215816E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 36143A0ABA8F952DDC4E69E4 /* SteveLiveActivity */;
+			targetProxy = F684DC65CF7B11214ABF3CD1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		007DB3947B9788115BAC5B4D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Extensions/SteveShare/SteveShare.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extensions/SteveShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.share;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		156B1B928E5C3234AF86EB69 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = App/Entitlements/Steve_iOS.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = App/Entitlements/Steve_iOS.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = App/Entitlements/Steve_macOS.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant;
+				PRODUCT_NAME = Steve;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		1E369DD3D1B5EE2F40CC512C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Extensions/SteveLiveActivity/SteveLiveActivity.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extensions/SteveLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.liveactivity;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		305548CD19EB5D084D32F427 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Steve;
+			};
+			name = Debug;
+		};
+		4DDE3E60EEB396F25C82B54F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.macuitests;
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = Steve;
+			};
+			name = Release;
+		};
+		5CDD5382B24BBE32664914A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = YES;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.macuitests;
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = Steve;
+			};
+			name = Debug;
+		};
+		62112B818E9E25DFCAA0857B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Extensions/SteveShare/SteveShare.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extensions/SteveShare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.share;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		651EBCCD3765E94A02BEC935 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = App/Entitlements/Steve_iOS.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = App/Entitlements/Steve_iOS.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = App/Entitlements/Steve_macOS.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant;
+				PRODUCT_NAME = Steve;
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		72D04C363C9261A655BBBE41 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Extensions/SteveWidgets/SteveWidgets.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extensions/SteveWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		97FDCCF8F087FB0688F9B15F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Steve;
+			};
+			name = Release;
+		};
+		9A3C1FB1122A7ED7B5F7E4EF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Extensions/SteveWidgets/SteveWidgets.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extensions/SteveWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B5CCCAED9FAD699DD4CAD06E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 4U8B6S6F8A;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		D39E7CE1F23C5A3B5155C069 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Extensions/SteveLiveActivity/SteveLiveActivity.entitlements;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extensions/SteveLiveActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.steve.assistant.liveactivity;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E072835BF0D2F0B6798107AB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 4U8B6S6F8A;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		12CC1FC5A802471FBEA5F7DD /* Build configuration list for PBXNativeTarget "SteveWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9A3C1FB1122A7ED7B5F7E4EF /* Debug */,
+				72D04C363C9261A655BBBE41 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3CEBA4518A700F79D1C7156A /* Build configuration list for PBXProject "Steve" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E072835BF0D2F0B6798107AB /* Debug */,
+				B5CCCAED9FAD699DD4CAD06E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7D7F97F5B73C3CB842F98491 /* Build configuration list for PBXNativeTarget "SteveUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				305548CD19EB5D084D32F427 /* Debug */,
+				97FDCCF8F087FB0688F9B15F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BFD0DE4AC732EA571A09DC92 /* Build configuration list for PBXNativeTarget "Steve" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				156B1B928E5C3234AF86EB69 /* Debug */,
+				651EBCCD3765E94A02BEC935 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DF5DA8FBDA945A02864BF099 /* Build configuration list for PBXNativeTarget "SteveMacUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5CDD5382B24BBE32664914A0 /* Debug */,
+				4DDE3E60EEB396F25C82B54F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F63A17F09D52CBB940936D53 /* Build configuration list for PBXNativeTarget "SteveShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				007DB3947B9788115BAC5B4D /* Debug */,
+				62112B818E9E25DFCAA0857B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F965AF6D5A3B1F093C038704 /* Build configuration list for PBXNativeTarget "SteveLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1E369DD3D1B5EE2F40CC512C /* Debug */,
+				D39E7CE1F23C5A3B5155C069 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		03131F2FB9EC2C2965B476B2 /* XCLocalSwiftPackageReference "Packages/SteveTools" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SteveTools;
+		};
+		547B17169C2549142EB0C3F0 /* XCLocalSwiftPackageReference "Packages/SteveAvatar3D" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SteveAvatar3D;
+		};
+		BF25E4014291E12C33012FCC /* XCLocalSwiftPackageReference "Packages/SteveAI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SteveAI;
+		};
+		D130E60FFC36F74B333E35B8 /* XCLocalSwiftPackageReference "Packages/SteveCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SteveCore;
+		};
+		E0CD7355645D7A97F991942C /* XCLocalSwiftPackageReference "Packages/SteveVoice" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SteveVoice;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2C1BEBC39C08ABCE1F18A86F /* SteveVoice */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveVoice;
+		};
+		49495CB8BA15403045FD4608 /* SteveCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveCore;
+		};
+		5DF36B8E16BF908DE1B5B60A /* SteveTools */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveTools;
+		};
+		8AE826533B858022EDC6ADA6 /* SteveAvatar3D */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveAvatar3D;
+		};
+		AFCE54A8F9380223055C000F /* SteveVoice */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveVoice;
+		};
+		D2DB7AB464EA25FE6537C460 /* SteveCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveCore;
+		};
+		D6D0CFDCFA2CB460D4CA9DAA /* SteveCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveCore;
+		};
+		E0E8E34EA3A992D68071B51F /* SteveAI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveAI;
+		};
+		EE798755CEE5DB7ACB2C4085 /* SteveCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SteveCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C8586A9067D0CB555250C53B /* Project object */;
+}
