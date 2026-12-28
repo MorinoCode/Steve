@@ -23,6 +23,7 @@ struct FloatingAssistantContent: View {
                     .foregroundStyle(SteveTheme.text)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                    .accessibilityLabel("Status: \(assistant.statusLabel)")
                     .accessibilityIdentifier("floating.status")
                 if assistant.isSpeaking || assistant.isListening {
                     WaveformView(
@@ -63,6 +64,7 @@ struct FloatingAssistantContent: View {
                             .strokeBorder(SteveTheme.border, lineWidth: 1)
                     )
                     .onSubmit(submit)
+                    .accessibilityLabel("Ask Steve input")
                     .accessibilityIdentifier("floating.input")
                 Button {
                     assistant.toggleListening()

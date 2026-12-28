@@ -16,7 +16,7 @@ public struct ProactiveTool: SteveTool {
                     "Action to perform.",
                     enumValues: [
                         "add_followup", "list_followups", "complete_followup", "delete_followup",
-                        "briefing", "set_briefing", "get_briefing",
+                        "briefing", "set_briefing", "get_briefing", "check_location_triggers",
                     ]
                 ),
                 "text": .string("Follow-up text, or words to match for complete/delete."),
@@ -25,6 +25,8 @@ public struct ProactiveTool: SteveTool {
                 "due": .string("When the follow-up is due, for example 'tomorrow 9 am', 'in 2 hours', or '2026-12-19 09:00'."),
                 "due_seconds": .number("Seconds from now for the follow-up due date."),
                 "source": .string("Where the follow-up came from. Defaults to 'user'."),
+                "location_city": .string("Optional city for a location-based trigger (arrive or leave)."),
+                "location_event": .string("Location event: arrive or leave. Defaults to arrive.", enumValues: ["arrive", "leave"]),
                 "period": .string("Briefing period.", enumValues: ["morning", "evening", "auto"]),
                 "city": .string("Optional city for the weather part of a briefing."),
                 "enabled": .boolean("Whether scheduled briefings are on."),
@@ -76,8 +78,10 @@ public struct ProactiveTool: SteveTool {
             return setBriefing(arguments)
         case "get_briefing":
             return getBriefing()
+        case "check_location_triggers":
+            return checkLocationTriggers(arguments)
         default:
-            return .failure("Unknown proactive action '\(action)'. Use add_followup, list_followups, complete_followup, delete_followup, briefing, set_briefing, or get_briefing.")
+            return .failure("Unknown proactive action '\(action)'. Use add_followup, list_followups, complete_followup, delete_followup, briefing, set_briefing, get_briefing, or check_location_triggers.")
         }
     }
 
@@ -109,18 +113,35 @@ public struct ProactiveTool: SteveTool {
             text: text,
             dueDate: dueDate,
             source: arguments.optionalString("source") ?? "user",
-            createdAt: current
+            createdAt: current,
+            locationTrigger: {
+                guard let city = arguments.optionalString("location_city"), !city.isEmpty else { return nil }
+                let eventRaw = arguments.optionalString("location_event") ?? "arrive"
+                let event = LocationEvent(rawValue: eventRaw) ?? .arrive
+                return LocationTrigger(city: city, event: event)
+            }(),
+            recurrence: {
+                let raw = (arguments.optionalString("recurrence") ?? "none").lowercased()
+                return Recurrence(rawValue: raw) ?? .none
+            }()
         ) else {
             return .failure("Tell me what to follow up on.")
         }
+        var metadata: [String: String] = [
+            "id": item.id.uuidString,
+            "text": item.text,
+            "dueDate": ISO8601DateFormatter().string(from: item.dueDate),
+            "source": item.source,
+            "recurrence": item.recurrence.rawValue
+        ]
+        if let trigger = item.locationTrigger {
+            metadata["location_city"] = trigger.city
+            metadata["location_event"] = trigger.event.rawValue
+        }
+        let recurrenceText = item.recurrence == .none ? "" : " (repeats \(item.recurrence.title.lowercased()))"
         return .success(
-            "Follow-up saved: '\(item.text)' for \(Self.formatDateTime(item.dueDate, calendar: calendar)).",
-            metadata: [
-                "id": item.id.uuidString,
-                "text": item.text,
-                "dueDate": ISO8601DateFormatter().string(from: item.dueDate),
-                "source": item.source,
-            ]
+            "Follow-up saved: '\(item.text)' for \(Self.formatDateTime(item.dueDate, calendar: calendar))\(recurrenceText)\(item.locationTrigger.map { " — \($0.displayText)" } ?? "").",
+            metadata: metadata
         )
     }
 
@@ -139,7 +160,9 @@ public struct ProactiveTool: SteveTool {
                 return "\(item.text) — done \(Self.formatDateTime(completedAt, calendar: calendar))"
             }
             let overdue = item.dueDate < now() ? " (overdue)" : ""
-            return "\(item.text) — due \(due)\(overdue)"
+            let locationText = item.locationTrigger.map { " [\($0.displayText)]" } ?? ""
+            let recurrenceText = item.recurrence == .none ? "" : " [\(item.recurrence.title)]"
+            return "\(item.text) — due \(due)\(overdue)\(recurrenceText)\(locationText)"
         }
         let openCount = items.filter { !$0.isCompleted }.count
         return .success(
@@ -175,6 +198,18 @@ public struct ProactiveTool: SteveTool {
             guard let updated = store.completeFollowUp(id: uuid, at: current) else {
                 return .failure("I couldn't update that follow-up.")
             }
+            if updated.recurrence != .none, let nextDue = updated.nextDueDate(after: current) {
+                return .success(
+                    "Marked follow-up done: '\(item.text)'. Next occurrence: \(Self.formatDateTime(nextDue, calendar: calendar)) \(updated.recurrence.title.lowercased()).",
+                    metadata: [
+                        "id": updated.id.uuidString,
+                        "text": updated.text,
+                        "completedAt": ISO8601DateFormatter().string(from: current),
+                        "recurrence": updated.recurrence.rawValue,
+                        "nextDueDate": ISO8601DateFormatter().string(from: nextDue)
+                    ]
+                )
+            }
             return .success(
                 "Marked follow-up done: '\(updated.text)'.",
                 metadata: [
@@ -208,6 +243,18 @@ public struct ProactiveTool: SteveTool {
         }
         guard let updated = store.completeFollowUp(id: openMatches[0].id, at: current) else {
             return .failure("I couldn't update that follow-up.")
+        }
+        if updated.recurrence != .none, let nextDue = updated.nextDueDate(after: current) {
+            return .success(
+                "Marked follow-up done: '\(openMatches[0].text)'. Next occurrence: \(Self.formatDateTime(nextDue, calendar: calendar)) \(updated.recurrence.title.lowercased()).",
+                metadata: [
+                    "id": updated.id.uuidString,
+                    "text": updated.text,
+                    "completedAt": ISO8601DateFormatter().string(from: current),
+                    "recurrence": updated.recurrence.rawValue,
+                    "nextDueDate": ISO8601DateFormatter().string(from: nextDue)
+                ]
+            )
         }
         return .success(
             "Marked follow-up done: '\(updated.text)'.",
@@ -243,6 +290,25 @@ public struct ProactiveTool: SteveTool {
             return .failure("I couldn't delete that follow-up.")
         }
         return .success("Deleted follow-up: '\(removed.text)'.", metadata: ["id": removed.id.uuidString, "text": removed.text])
+    }
+
+    // MARK: - Location triggers
+
+    private func checkLocationTriggers(_ arguments: [String: SendableValue]) -> ToolOutput {
+        #if os(iOS) || os(macOS)
+        LocationTriggerManager.shared.startMonitoring()
+        #endif
+        let pending = store.listFollowUps(includeCompleted: false).filter { $0.hasLocationTrigger }
+        guard !pending.isEmpty else {
+            return .success("No location-based follow-ups are pending.", metadata: ["count": "0"])
+        }
+        let lines = pending.map { item in
+            "• \(item.text) — \(item.locationTrigger.map { $0.displayText ?? "" } ?? "")"
+        }
+        return .success(
+            "Location-based follow-ups:\n" + lines.joined(separator: "\n"),
+            metadata: ["count": String(pending.count), "items": lines.joined(separator: "\n")]
+        )
     }
 
     // MARK: - Briefing preferences

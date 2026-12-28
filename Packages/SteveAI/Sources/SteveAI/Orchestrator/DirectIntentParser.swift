@@ -72,6 +72,7 @@ public enum DirectIntent: Equatable, Sendable {
     case playTrivia
     case answerTrivia(String)
     case gameScore
+    case healthStepCount
     case createRoutine(name: String, steps: [String])
     case runRoutine(name: String)
     case listRoutines
@@ -115,6 +116,7 @@ extension DirectCommandParser {
         if let intent = trafficIntent(normalized) { return intent }
         if let intent = currencyIntent(normalized) { return intent }
         if let intent = stockPriceIntent(normalized) { return intent }
+        if let intent = healthIntent(normalized) { return intent }
         if let query = searchQuery(normalized) { return .webSearch(query) }
         if intentLooksLikeQuestion(normalized) { return nil }
         if let intent = openIntent(normalized) { return intent }
@@ -1853,6 +1855,23 @@ extension DirectCommandParser {
             symbol = symbol.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !symbol.isEmpty, symbol.count <= 60 else { continue }
             return .stockPrice(symbol: symbol)
+        }
+        return nil
+    }
+
+    // MARK: - Health step count
+
+    private static func healthIntent(_ text: String) -> DirectIntent? {
+        let command = newCommandText(text)
+        guard !command.isEmpty else { return nil }
+        let patterns = [
+            #"^(?:how\s+many\s+steps|steps\s+today|step\s+count|steps\s+count|walking\s+steps|steps\s+walked)(?:\s+today)?[?]?$"#,
+            #"^(?:چند\s+پا|پاهای\s+امروز|تعداد\s+پا|پا\s+امروز|today\s+steps|steps\s+emruz)[?]?$"#,
+            #"^(?:chand\s+pa|pa\s+emruz|tedad\s+pa)[?]?$"#,
+        ]
+        for pattern in patterns {
+            guard intentFirstMatch(pattern: pattern, in: command) != nil else { continue }
+            return .healthStepCount
         }
         return nil
     }

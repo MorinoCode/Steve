@@ -121,6 +121,12 @@ public final class VoiceSynthesizer: NSObject, AVSpeechSynthesizerDelegate {
     public var isPreparingSpeech: Bool {
         neuralSynthesisTask != nil && !neuralAudioStarted
     }
+    /// When true, routes TTS audio to hearing devices (MFi hearing aids / AirPods).
+    public var hearingAidRoutingEnabled: Bool = false {
+        didSet {
+            applyHearingAidRouting()
+        }
+    }
 
     private let synthesizer = AVSpeechSynthesizer()
     nonisolated private let pipeline = SpeechAudioPipeline()
@@ -317,10 +323,42 @@ public final class VoiceSynthesizer: NSObject, AVSpeechSynthesizerDelegate {
         neuralAudioStarted = false
 
         let isPersian = LanguageDetector.containsPersianScript(clean)
-        if !isPersian, let voiceID = NeuralVoiceCatalog.neuralVoiceID(for: settings.voiceIdentifier) {
-            startNeuralSpeech(clean, voiceID: voiceID, settings: settings, generation: generation)
+
+        // Route audio to hearing devices (MFi hearing aids / AirPods) when enabled.
+        if hearingAidRoutingEnabled {
+            applyHearingAidRouting()
+        }
+
+        // Apply mood-based voice adjustments on top of user-configured settings.
+        var voiceSettings = settings
+        let mood = MoodStore.shared.currentMood
+        switch mood {
+        case .excited:
+            voiceSettings.rate = min(0.85, voiceSettings.rate + 0.15)
+            voiceSettings.pitch = min(2.0, voiceSettings.pitch + 0.05)
+        case .happy:
+            voiceSettings.rate = min(0.85, voiceSettings.rate + 0.10)
+            voiceSettings.pitch = min(2.0, voiceSettings.pitch + 0.03)
+        case .playful:
+            voiceSettings.rate = min(0.85, voiceSettings.rate + 0.08)
+            voiceSettings.pitch = min(2.0, voiceSettings.pitch + 0.05)
+        case .thoughtful:
+            voiceSettings.rate = max(0.3, voiceSettings.rate - 0.05)
+            voiceSettings.pitch = max(0.5, voiceSettings.pitch - 0.02)
+        case .concerned:
+            voiceSettings.rate = max(0.3, voiceSettings.rate - 0.03)
+            voiceSettings.pitch = max(0.5, voiceSettings.pitch - 0.03)
+        case .tired:
+            voiceSettings.rate = max(0.3, voiceSettings.rate - 0.15)
+            voiceSettings.pitch = max(0.5, voiceSettings.pitch - 0.05)
+        case .neutral:
+            break
+        }
+
+        if !isPersian, let voiceID = NeuralVoiceCatalog.neuralVoiceID(for: voiceSettings.voiceIdentifier) {
+            startNeuralSpeech(clean, voiceID: voiceID, settings: voiceSettings, generation: generation)
         } else {
-            speakWithAppleVoice(clean, settings: settings, language: isPersian ? "fa-IR" : nil)
+            speakWithAppleVoice(clean, settings: voiceSettings, language: isPersian ? "fa-IR" : nil)
         }
     }
 
@@ -667,5 +705,21 @@ public final class VoiceSynthesizer: NSObject, AVSpeechSynthesizerDelegate {
         amplitude = 0
         onAmplitude?(0)
         onFinish?()
+    }
+
+    /// Configures the audio session to route through hearing devices when available.
+    private func applyHearingAidRouting() {
+        guard hearingAidRoutingEnabled else { return }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(
+                .playback,
+                mode: .spokenAudio,
+                options: [.allowBluetooth, .allowAirPlay, .defaultToSpeaker]
+            )
+            try session.setActive(true)
+        } catch {
+            SteveLog.logger(.voice).error("Hearing aid routing failed: \(error.localizedDescription, privacy: .public)")
+        }
     }
 }

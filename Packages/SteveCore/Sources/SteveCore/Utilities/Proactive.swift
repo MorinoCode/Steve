@@ -9,6 +9,12 @@ public struct FollowUpItem: Codable, Hashable, Sendable, Identifiable {
     public var completedAt: Date?
     public var notifiedAt: Date?
     public var source: String
+    /// Optional location-based trigger: when the user arrives at or leaves this city,
+    /// Steve delivers the follow-up. Stored as a city name for privacy (no coordinates).
+    public var locationTrigger: LocationTrigger?
+
+    /// How often this follow-up repeats after completion. `.none` means it runs once.
+    public var recurrence: Recurrence
 
     public init(
         id: UUID = UUID(),
@@ -17,7 +23,9 @@ public struct FollowUpItem: Codable, Hashable, Sendable, Identifiable {
         createdAt: Date = Date(),
         completedAt: Date? = nil,
         notifiedAt: Date? = nil,
-        source: String = "user"
+        source: String = "user",
+        locationTrigger: LocationTrigger? = nil,
+        recurrence: Recurrence = .none
     ) {
         self.id = id
         self.text = text
@@ -26,12 +34,92 @@ public struct FollowUpItem: Codable, Hashable, Sendable, Identifiable {
         self.completedAt = completedAt
         self.notifiedAt = notifiedAt
         self.source = source
+        self.locationTrigger = locationTrigger
+        self.recurrence = recurrence
     }
 
     public var isCompleted: Bool { completedAt != nil }
 
     public var isDue: Bool {
         completedAt == nil && dueDate <= Date()
+    }
+
+    /// True when this follow-up has a location trigger and should be checked
+    /// against the user's current location.
+    public var hasLocationTrigger: Bool { locationTrigger != nil }
+
+    /// The next due date after completing this occurrence, or nil when not
+    /// recurring or already completed.
+    public func nextDueDate(after completedAt: Date) -> Date? {
+        guard !isCompleted, recurrence != .none else { return nil }
+        let calendar = Calendar.current
+        switch recurrence {
+        case .daily:
+            return calendar.date(byAdding: .day, value: 1, to: completedAt)
+        case .weekly:
+            return calendar.date(byAdding: .weekOfYear, value: 1, to: completedAt)
+        case .monthly:
+            return calendar.date(byAdding: .month, value: 1, to: completedAt)
+        case .none:
+            return nil
+        }
+    }
+}
+
+/// How often a follow-up repeats after being completed.
+public enum Recurrence: String, Codable, Hashable, Sendable, CaseIterable, Identifiable {
+    case none
+    case daily
+    case weekly
+    case monthly
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .none: return "Once"
+        case .daily: return "Every day"
+        case .weekly: return "Every week"
+        case .monthly: return "Every month"
+        }
+    }
+}
+
+/// A location-based trigger for a follow-up.
+public struct LocationTrigger: Codable, Hashable, Sendable, Identifiable {
+    public let id: UUID
+    public var city: String
+    public var event: LocationEvent
+    public var createdAt: Date
+
+    public init(
+        id: UUID = UUID(),
+        city: String,
+        event: LocationEvent,
+        createdAt: Date = Date()
+    ) {
+        self.id = id
+        self.city = city
+        self.event = event
+        self.createdAt = createdAt
+    }
+
+    public var displayText: String {
+        let verb = event == .arrive ? "when you arrive in" : "when you leave"
+        return "\(verb) \(city)"
+    }
+}
+
+/// The kind of location event that triggers a follow-up.
+public enum LocationEvent: String, Codable, Sendable, CaseIterable {
+    case arrive
+    case leave
+
+    public var title: String {
+        switch self {
+        case .arrive: return "Arrive"
+        case .leave: return "Leave"
+        }
     }
 }
 
@@ -144,7 +232,8 @@ public final class ProactiveStore: @unchecked Sendable {
         text raw: String,
         dueDate: Date,
         source: String = "user",
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        locationTrigger: LocationTrigger? = nil
     ) -> FollowUpItem? {
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, text.count <= 500 else { return nil }
@@ -152,7 +241,8 @@ public final class ProactiveStore: @unchecked Sendable {
             text: text,
             dueDate: dueDate,
             createdAt: createdAt,
-            source: source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "user" : source
+            source: source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "user" : source,
+            locationTrigger: locationTrigger
         )
         lock.lock()
         var items = readFollowUpsLocked()
@@ -220,11 +310,38 @@ public final class ProactiveStore: @unchecked Sendable {
 
     @discardableResult
     public func completeFollowUp(id: UUID, at date: Date = Date()) -> FollowUpItem? {
-        mutateFollowUp(id: id) { item in
-            if item.completedAt == nil {
-                item.completedAt = date
-            }
+        lock.lock()
+        var items = readFollowUpsLocked()
+        guard let index = items.firstIndex(where: { $0.id == id }) else {
+            lock.unlock()
+            return nil
         }
+        var completed = items[index]
+        if completed.completedAt == nil {
+            completed.completedAt = date
+        }
+        items[index] = completed
+
+        // Auto-reschedule recurring follow-ups: create the next occurrence
+        // with the same text and recurrence, due after completion.
+        var nextItem: FollowUpItem?
+        if completed.recurrence != .none,
+           let nextDue = completed.nextDueDate(after: date) {
+            let next = FollowUpItem(
+                text: completed.text,
+                dueDate: nextDue,
+                source: completed.source,
+                locationTrigger: completed.locationTrigger,
+                recurrence: completed.recurrence
+            )
+            items.append(next)
+            nextItem = next
+        }
+
+        writeFollowUpsLocked(items)
+        lock.unlock()
+        postChanged()
+        return nextItem ?? completed
     }
 
     @discardableResult

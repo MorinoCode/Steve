@@ -11,6 +11,11 @@ public enum ConversationLanguage: String, Sendable, Equatable, CaseIterable {
 public enum SpeechLanguage: String, Codable, CaseIterable, Sendable, Identifiable {
     case english
     case persian
+    case arabic
+    case turkish
+    case urdu
+    case russian
+    case chinese
 
     public var id: String { rawValue }
 
@@ -18,6 +23,11 @@ public enum SpeechLanguage: String, Codable, CaseIterable, Sendable, Identifiabl
         switch self {
         case .english: return "en-US"
         case .persian: return "fa-IR"
+        case .arabic: return "ar-SA"
+        case .turkish: return "tr-TR"
+        case .urdu: return "ur-PK"
+        case .russian: return "ru-RU"
+        case .chinese: return "zh-CN"
         }
     }
 
@@ -25,6 +35,11 @@ public enum SpeechLanguage: String, Codable, CaseIterable, Sendable, Identifiabl
         switch self {
         case .english: return "English (US)"
         case .persian: return "فارسی (Persian)"
+        case .arabic: return "العربية (Arabic)"
+        case .turkish: return "Türkçe (Turkish)"
+        case .urdu: return "اردو (Urdu)"
+        case .russian: return "Русский (Russian)"
+        case .chinese: return "中文 (Chinese)"
         }
     }
 }

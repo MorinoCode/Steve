@@ -2,6 +2,55 @@ import Observation
 import SteveCore
 import SwiftUI
 
+#if os(macOS)
+import AppKit
+
+/// NSHostingView subclass that accepts file drops on the desktop companion panel.
+final class FileDropHostingView<Content: View>: NSHostingView<Content> {
+    var onDropFiles: (([URL]) -> Void)?
+
+    override init(rootView: Content) {
+        super.init(rootView: rootView)
+        registerForDraggedTypes([.fileURL, .text, .URL])
+    }
+
+    @objc required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        registerForDraggedTypes([.fileURL, .text, .URL])
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        return .copy
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let pasteboard = sender.draggingPasteboard
+        guard let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] else {
+            return false
+        }
+        onDropFiles?(urls)
+        return true
+    }
+}
+
+/// Wraps content in a FileDropHostingView so SwiftUI can receive file drops.
+struct FileDropHostingViewRepresentable<Content: View>: NSViewRepresentable {
+    let content: Content
+    let onDropFiles: (([URL]) -> Void)?
+
+    func makeNSView(context: Context) -> FileDropHostingView<Content> {
+        let view = FileDropHostingView(rootView: content)
+        view.onDropFiles = onDropFiles
+        return view
+    }
+
+    func updateNSView(_ nsView: FileDropHostingView<Content>, context: Context) {
+        nsView.rootView = content
+        nsView.onDropFiles = onDropFiles
+    }
+}
+#endif
+
 /// Observable state for the macOS desktop companion window. The AppKit
 /// controller updates these values on its animation ticks; SwiftUI renders the
 /// full-body 3D character, aura, effects, and entrance/exit transforms from them.
@@ -32,10 +81,14 @@ public final class DesktopCompanionModel {
 /// also exposed as the `desktop.steve` accessibility element for UI tests.
 public struct DesktopCompanionView: View {
     private let model: DesktopCompanionModel
+    /// Called when files are dropped onto the companion panel (macOS only).
+    public var onDropFiles: (([URL]) -> Void)?
 
     @MainActor
-    public init(model: DesktopCompanionModel) {
+    public init(model: DesktopCompanionModel, onDropFiles: (([URL]) -> Void)? = nil, highContrast: Bool = false) {
         self.model = model
+        self.onDropFiles = onDropFiles
+        self.highContrast = highContrast
     }
 
     public var body: some View {
@@ -51,7 +104,7 @@ public struct DesktopCompanionView: View {
         let aura = auraStrength(for: config)
         let sceneTime = model.isSceneActive ? model.time : 0
 
-        GeometryReader { proxy in
+        let companionContent = GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
             ZStack {
                 if aura > 0.01 {
@@ -75,7 +128,9 @@ public struct DesktopCompanionView: View {
                     isAnimated: model.isSceneActive,
                     facingLeft: model.facingLeft,
                     isWalking: model.isWalking && state == .idle,
-                    command: model.rig.commandPose(at: model.time)
+                    command: model.rig.commandPose(at: model.time),
+                    mood: model.rig.mood,
+                    highContrast: highContrast
                 )
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 AvatarEffectOverlay(
@@ -92,11 +147,31 @@ public struct DesktopCompanionView: View {
             .opacity(motion.opacity)
             .blur(radius: motion.blurRadius)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Steve")
-        .accessibilityHint("Click to hide Steve")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier("desktop.steve")
+
+#if os(macOS)
+        if let onDropFiles {
+            FileDropHostingViewRepresentable(content: companionContent, onDropFiles: onDropFiles)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Steve")
+                .accessibilityHint("Click to hide Steve, or drop files to share them")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("desktop.steve")
+        } else {
+            companionContent
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Steve")
+                .accessibilityHint("Click to hide Steve")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityIdentifier("desktop.steve")
+        }
+#else
+        companionContent
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Steve")
+            .accessibilityHint("Click to hide Steve")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("desktop.steve")
+#endif
     }
 
     private func renderedPose() -> PixelStevePose {

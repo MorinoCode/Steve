@@ -167,7 +167,7 @@ struct AIRouterTests {
     func onDeviceOnlyOrder() async throws {
         let apple = MockLLMProvider(id: "apple", tier: .appleFoundationModels, scripts: [[.token("A"), .completed(text: "A")]])
         let mlx = MockLLMProvider(id: "mlx", tier: .mlxLocal, scripts: [[.token("M"), .completed(text: "M")]])
-        let cloud = MockLLMProvider(id: "cloud", tier: .cloudBYOK, scripts: [[.token("C"), .completed(text: "C")]])
+        let cloud = MockLLMProvider(id: "cloud", tier: .cloudOpenAI, scripts: [[.token("C"), .completed(text: "C")]])
         let router = AIRouter(providers: [cloud, mlx, apple], settings: .default)
 
         let events = try await collect(await router.stream(baseRequest))
@@ -177,7 +177,7 @@ struct AIRouterTests {
         #expect(await cloud.state.recordedRequests().isEmpty)
 
         let statuses = await router.statuses()
-        #expect(statuses.map(\.tier) == [.appleFoundationModels, .mlxLocal, .cloudBYOK])
+        #expect(statuses.map(\.tier) == [.appleFoundationModels, .mlxLocal, .cloudOpenAI])
         #expect(statuses.last?.availability.isAvailable == false)
     }
 
@@ -198,7 +198,7 @@ struct AIRouterTests {
         let unavailable = ProviderAvailability.unavailable(reason: "no local model")
         let apple = MockLLMProvider(id: "apple", tier: .appleFoundationModels, availability: unavailable)
         let mlx = MockLLMProvider(id: "mlx", tier: .mlxLocal, availability: unavailable)
-        let cloud = MockLLMProvider(id: "cloud", tier: .cloudBYOK, scripts: [[.token("C"), .completed(text: "C")]])
+        let cloud = MockLLMProvider(id: "cloud", tier: .cloudOpenAI, scripts: [[.token("C"), .completed(text: "C")]])
 
         let onDeviceRouter = AIRouter(providers: [apple, mlx, cloud], settings: .default)
         await #expect(throws: AIRouterError.self) {
@@ -208,7 +208,7 @@ struct AIRouterTests {
 
         var settings = AISettings.default
         settings.mode = .hybrid
-        settings.cloud.isEnabled = true
+        settings.openAI.isEnabled = true
         let hybridRouter = AIRouter(providers: [apple, mlx, cloud], settings: settings)
         let events = try await collect(await hybridRouter.stream(baseRequest))
         #expect(events.contains(.token("C")))
@@ -245,16 +245,16 @@ struct AIRouterTests {
         )
         var settings = AISettings.default
         settings.mode = .hybrid
-        settings.cloud.isEnabled = true
+        settings.openAI.isEnabled = true
 
         let apple = MockLLMProvider(id: "apple", tier: .appleFoundationModels, scripts: [[.token("A"), .completed(text: "A")]])
-        let cloud = MockLLMProvider(id: "cloud", tier: .cloudBYOK, scripts: [[.token("C"), .completed(text: "C")]])
+        let cloud = MockLLMProvider(id: "cloud", tier: .cloudOpenAI, scripts: [[.token("C"), .completed(text: "C")]])
         let hybridRouter = AIRouter(providers: [apple, cloud], settings: settings)
         let events = try await collect(await hybridRouter.stream(bigRequest))
         #expect(events.contains(.token("C")))
 
         let onDeviceApple = MockLLMProvider(id: "apple", tier: .appleFoundationModels, scripts: [[.token("A"), .completed(text: "A")]])
-        let onDeviceCloud = MockLLMProvider(id: "cloud", tier: .cloudBYOK, scripts: [[.token("C"), .completed(text: "C")]])
+        let onDeviceCloud = MockLLMProvider(id: "cloud", tier: .cloudOpenAI, scripts: [[.token("C"), .completed(text: "C")]])
         let onDeviceRouter = AIRouter(providers: [onDeviceApple, onDeviceCloud], settings: .default)
         let onDeviceEvents = try await collect(await onDeviceRouter.stream(bigRequest))
         #expect(onDeviceEvents.contains(.token("A")))
@@ -623,7 +623,7 @@ struct ConversationManagerTests {
         let nativeCall = ToolCall(id: "call_native", name: "echo", arguments: ["text": .string("native")])
         let provider = MockLLMProvider(
             id: "cloud",
-            tier: .cloudBYOK,
+            tier: .cloudOpenAI,
             scripts: [
                 [.toolCall(nativeCall), .completed(text: "")],
                 [.token("Done."), .completed(text: "Done.")],
@@ -631,7 +631,7 @@ struct ConversationManagerTests {
         )
         var settings = AISettings.default
         settings.mode = .hybrid
-        settings.cloud.isEnabled = true
+        settings.openAI.isEnabled = true
         let router = AIRouter(providers: [provider], settings: settings)
         let registry = ToolRegistry(tools: [EchoTool()])
         let manager = ConversationManager(router: router, registry: registry)
@@ -2477,7 +2477,7 @@ struct PersianReplyTests {
     func multilingualRouting() async throws {
         let apple = MockLLMProvider(id: "apple", tier: .appleFoundationModels, scripts: [[.token("A"), .completed(text: "A")]])
         let mlx = MockLLMProvider(id: "mlx", tier: .mlxLocal, scripts: [[.token("M"), .completed(text: "M")]])
-        let cloud = MockLLMProvider(id: "cloud", tier: .cloudBYOK, scripts: [[.token("C"), .completed(text: "C")]])
+        let cloud = MockLLMProvider(id: "cloud", tier: .cloudOpenAI, scripts: [[.token("C"), .completed(text: "C")]])
         let request = LLMRequest(messages: [.user("سلام")], systemPrompt: "System", languageHint: .persian)
 
         let onDevice = AIRouter(providers: [apple, mlx, cloud], settings: .default)
@@ -2488,7 +2488,7 @@ struct PersianReplyTests {
 
         var settings = AISettings.default
         settings.mode = .hybrid
-        settings.cloud.isEnabled = true
+        settings.openAI.isEnabled = true
         let hybrid = AIRouter(providers: [apple, mlx, cloud], settings: settings)
         let hybridEvents = try await collect(await hybrid.stream(request))
         #expect(hybridEvents.contains(.token("C")))

@@ -12,12 +12,18 @@ final class SettingsStore {
     private let asksBeforeActionsKey = "steve.asksBeforeActions"
     private let webSearchEndpointKey = "steve.webSearchEndpoint"
     private let speechLanguageKey = "steve.speechLanguage"
+    private let highContrastKey = "steve.highContrastEnabled"
     private let desktopCompanionOpacityKey = "steve.desktopCompanionOpacity"
     private let focusModeKey = "steve.focusModeEnabled"
     private let cloudSyncKey = "steve.cloudSyncEnabled"
     private let clearedConversationKey = "steve.clearedConversationAt"
     private let lastMorningBriefingKey = "steve.lastMorningBriefing"
     private let lastEveningBriefingKey = "steve.lastEveningBriefing"
+    private let switchControlKey = "steve.switchControlEnabled"
+    private let switchControlScanningKey = "steve.switchControlScanningEnabled"
+    private let switchControlScanSpeedKey = "steve.switchControlScanSpeed"
+    private let visualSoundIndicatorsKey = "steve.visualSoundIndicatorsEnabled"
+    private let hearingAidRoutingKey = "steve.hearingAidRoutingEnabled"
 
     func loadAISettings() -> AISettings {
         guard let data = defaults.data(forKey: aiSettingsKey),
@@ -139,6 +145,47 @@ final class SettingsStore {
         }
     }
 
+    /// High contrast mode increases border and text contrast for accessibility.
+    var highContrastEnabled: Bool {
+        get { defaults.bool(forKey: highContrastKey) }
+        set { defaults.set(newValue, forKey: highContrastKey) }
+    }
+
+    /// Switch Control lets users with limited mobility operate Steve using
+    /// adaptive switches.
+    var switchControlEnabled: Bool {
+        get { defaults.bool(forKey: switchControlKey) }
+        set { defaults.set(newValue, forKey: switchControlKey) }
+    }
+
+    /// Whether auto-scanning through interactive elements is active.
+    var switchControlScanningEnabled: Bool {
+        get { defaults.bool(forKey: switchControlScanningKey) }
+        set { defaults.set(newValue, forKey: switchControlScanningKey) }
+    }
+
+    /// Auto-scan speed in seconds per item.
+    var switchControlScanSpeed: Double {
+        get {
+            guard defaults.object(forKey: switchControlScanSpeedKey) != nil else { return 2.0 }
+            return min(max(defaults.double(forKey: switchControlScanSpeedKey), 0.5), 5.0)
+        }
+        set {
+            defaults.set(min(max(newValue, 0.5), 5.0), forKey: switchControlScanSpeedKey)
+        }
+    }
+
+    /// Visual sound indicators (flashing borders, subtitles) for Deaf/HoH users.
+    var visualSoundIndicatorsEnabled: Bool {
+        get { defaults.bool(forKey: visualSoundIndicatorsKey) }
+        set { defaults.set(newValue, forKey: visualSoundIndicatorsKey) }
+    }
+
+    /// Route audio to hearing devices (MFi hearing aids/AirPods).
+    var hearingAidRoutingEnabled: Bool {
+        get { defaults.bool(forKey: hearingAidRoutingKey) }
+        set { defaults.set(newValue, forKey: hearingAidRoutingKey) }
+    }
 }
 
 extension Notification.Name {

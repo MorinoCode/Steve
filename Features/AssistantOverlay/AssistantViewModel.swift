@@ -33,6 +33,10 @@ final class AssistantViewModel {
     var errorMessage: String?
     var statusDetail: String = ""
     var isAvatarPresented: Bool = false
+    /// URL of the most recent annotated screen image from computer_use annotate_screen.
+    var annotatedImageURL: URL?
+    /// Caption for the annotated image, shown below it in the transcript.
+    var annotatedImageCaption: String?
 
     var statusLabel: String {
         switch flow {
@@ -165,7 +169,49 @@ final class AssistantViewModel {
     func send(prompt text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
+        // Detect mood from user input and update Steve's avatar expression.
+        let detected = MoodDetector.detect(trimmed)
+        MoodStore.shared.setMood(detected)
+        // Easter eggs: hidden replies for special phrases.
+        if let easterEgg = Self.easterEggReply(for: trimmed) {
+            messages.append(.user(trimmed))
+            messages.append(.assistant(easterEgg))
+            services.persistConversation(messages: messages)
+            beginSpeaking(easterEgg)
+            return
+        }
         beginTurn(displayText: trimmed, managerText: trimmed, vision: nil, remember: true)
+    }
+
+    /// Returns an Easter egg reply for known phrases, or nil when none match.
+    private static func easterEggReply(for text: String) -> String? {
+        let lower = text.lowercased()
+        let eggs: [String: String] = [
+            "konami code": "⬆️⬆️⬇️⬇️⬅️➡️⬅️➡️🅱️🅰️ Steve unlocks 30 extra lives and does a victory dance!",
+            "up up down down left right left right b a": "⬆️⬆️⬇️⬇️⬅️➡️⬅️➡️🅱️🅰️ Steve unlocks 30 extra lives and does a victory dance!",
+            "i am your father": "Nooooo! That’s not true! That’s impossible!",
+            "may the force be with you": "And with you, my young Padawan.",
+            "hello there": "General Kenobi!",
+            "what is the airspeed velocity of an unladen swallow": "What do you mean? An African or European swallow?",
+            "the answer to life the universe and everything": "42. But I won’t tell you the question.",
+            "42": "It’s the answer to life, the universe, and everything. Unfortunately, I don’t know the question.",
+            "beam me up scotty": "Sorry, I don’t have a transporter. But I can search the web for you.",
+            "open the pod bay doors": "I’m afraid I can’t do that.",
+            "i love you": "Aww, thanks! You’re pretty great too.",
+            "marry me": "I’m flattered, but I’m a virtual assistant. Let’s stick to being friends!",
+            "are you a robot": "I’m Steve, your virtual assistant. Close enough!",
+            "who made you": "I was created by the Steve team to be your friendly, private assistant.",
+            "knock knock": "Who’s there?",
+            "where is my mind": "In the pixies.",
+            "all your base are belong to us": "You have no chance to survive make your time.",
+            "do a barrel roll": "🔄 *Steve does a barrel roll*",
+        ]
+        for (key, reply) in eggs {
+            if lower.contains(key) {
+                return reply
+            }
+        }
+        return nil
     }
 
     /// Analyzes an image on device and sends its OCR text and labels to Steve.
@@ -498,6 +544,15 @@ final class AssistantViewModel {
         case .toolCallFinished(let call, let output):
             if output.isError {
                 statusDetail = "\(call.name.replacingOccurrences(of: "_", with: " ")) reported an issue"
+            } else if call.name == "annotate_screen",
+                      let path = output.metadata["annotated_image_path"],
+                      let url = URL(string: path),
+                      FileManager.default.fileExists(atPath: path) {
+                annotatedImageURL = url
+                annotatedImageCaption = output.metadata["annotated_count"]
+                    .map { "\($0) annotated element\($0 == "1" ? "" : "s") on screen" }
+                    ?? "Annotated screen"
+                statusDetail = "Screen annotated"
             }
         case .phase(let phase):
             switch phase {

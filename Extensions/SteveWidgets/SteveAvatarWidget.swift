@@ -115,23 +115,23 @@ struct SteveWidgetEntryView: View {
                     Text("Steve")
                         .font(.title3.weight(.bold))
                         .foregroundStyle(.white)
-                    if let reply = entry.lastReply {
+                    if let reply = entry.lastReply, SteveSharedStorage.widgetShowLastReply {
                         Text(reply)
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.85))
                             .lineLimit(2)
-                    } else {
+                    } else if SteveSharedStorage.widgetShowLastReply {
                         Text(entry.prompt)
                             .font(.caption)
                             .foregroundStyle(.white.opacity(0.75))
                             .lineLimit(2)
                     }
-                    if let timer = entry.nextTimer {
+                    if let timer = entry.nextTimer, SteveSharedStorage.widgetShowTimer {
                         Label(timer, systemImage: "timer")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(entry.accent.color)
                             .lineLimit(1)
-                    } else if let weather = entry.weather {
+                    } else if let weather = entry.weather, SteveSharedStorage.widgetShowWeather {
                         Label(weather, systemImage: "cloud.sun.fill")
                             .font(.caption2)
                             .foregroundStyle(.white.opacity(0.8))
@@ -151,14 +151,16 @@ struct SteveWidgetEntryView: View {
                         Text("Steve")
                             .font(.title3.weight(.bold))
                             .foregroundStyle(.white)
-                        Text(entry.prompt)
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.75))
-                            .lineLimit(2)
+                        if SteveSharedStorage.widgetShowLastReply {
+                            Text(entry.prompt)
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.75))
+                                .lineLimit(2)
+                        }
                     }
                     Spacer(minLength: 0)
                 }
-                if let reply = entry.lastReply {
+                if let reply = entry.lastReply, SteveSharedStorage.widgetShowLastReply {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Last reply")
                             .font(.caption2.weight(.semibold))
@@ -169,13 +171,13 @@ struct SteveWidgetEntryView: View {
                             .lineLimit(4)
                     }
                 }
-                if let timer = entry.nextTimer {
+                if let timer = entry.nextTimer, SteveSharedStorage.widgetShowTimer {
                     Label(timer, systemImage: "timer")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(entry.accent.color)
                         .lineLimit(1)
                 }
-                if let weather = entry.weather {
+                if let weather = entry.weather, SteveSharedStorage.widgetShowWeather {
                     Label(weather, systemImage: "cloud.sun.fill")
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.85))

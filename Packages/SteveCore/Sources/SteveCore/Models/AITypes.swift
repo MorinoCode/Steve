@@ -1,10 +1,12 @@
 import Foundation
 
-/// The three inference tiers, in routing priority order.
+/// The inference tiers, in routing priority order.
 public enum AITier: String, Codable, CaseIterable, Hashable, Sendable, Identifiable {
     case appleFoundationModels
     case mlxLocal
-    case cloudBYOK
+    case cloudOpenAI
+    case cloudAnthropic
+    case cloudGoogle
 
     public var id: String { rawValue }
 
@@ -12,7 +14,9 @@ public enum AITier: String, Codable, CaseIterable, Hashable, Sendable, Identifia
         switch self {
         case .appleFoundationModels: return "Apple Intelligence (Foundation Models)"
         case .mlxLocal: return "MLX Local Model"
-        case .cloudBYOK: return "Cloud (OpenAI-compatible, BYOK)"
+        case .cloudOpenAI: return "Cloud (OpenAI / ChatGPT, BYOK)"
+        case .cloudAnthropic: return "Cloud (Anthropic / Claude, BYOK)"
+        case .cloudGoogle: return "Cloud (Google / Gemini, BYOK)"
         }
     }
 
@@ -20,7 +24,9 @@ public enum AITier: String, Codable, CaseIterable, Hashable, Sendable, Identifia
         switch self {
         case .appleFoundationModels: return "Apple Intelligence"
         case .mlxLocal: return "MLX Local"
-        case .cloudBYOK: return "Cloud BYOK"
+        case .cloudOpenAI: return "Cloud OpenAI"
+        case .cloudAnthropic: return "Cloud Anthropic"
+        case .cloudGoogle: return "Cloud Google"
         }
     }
 
@@ -28,7 +34,9 @@ public enum AITier: String, Codable, CaseIterable, Hashable, Sendable, Identifia
         switch self {
         case .appleFoundationModels: return "apple.intelligence"
         case .mlxLocal: return "cpu"
-        case .cloudBYOK: return "cloud"
+        case .cloudOpenAI: return "cloud"
+        case .cloudAnthropic: return "cloud"
+        case .cloudGoogle: return "cloud"
         }
     }
 }
@@ -81,23 +89,67 @@ public struct CloudProviderConfig: Codable, Hashable, Sendable {
     public static let `default` = CloudProviderConfig()
 }
 
+/// Settings for the Anthropic Claude cloud provider. The API key lives in the Keychain.
+public struct AnthropicProviderConfig: Codable, Hashable, Sendable {
+    public var isEnabled: Bool
+    public var model: String
+    public var apiKeyAccount: String
+
+    public init(
+        isEnabled: Bool = false,
+        model: String = "claude-3-5-sonnet-20241022",
+        apiKeyAccount: String = "anthropic.apiKey"
+    ) {
+        self.isEnabled = isEnabled
+        self.model = model
+        self.apiKeyAccount = apiKeyAccount
+    }
+
+    public static let `default` = AnthropicProviderConfig()
+}
+
+/// Settings for the Google Gemini cloud provider. The API key lives in the Keychain.
+public struct GoogleProviderConfig: Codable, Hashable, Sendable {
+    public var isEnabled: Bool
+    public var model: String
+    public var apiKeyAccount: String
+
+    public init(
+        isEnabled: Bool = false,
+        model: String = "gemini-1.5-pro",
+        apiKeyAccount: String = "google.apiKey"
+    ) {
+        self.isEnabled = isEnabled
+        self.model = model
+        self.apiKeyAccount = apiKeyAccount
+    }
+
+    public static let `default` = GoogleProviderConfig()
+}
+
 /// User-facing AI configuration persisted by the app.
 public struct AISettings: Codable, Hashable, Sendable {
     public var mode: AIMode
-    public var cloud: CloudProviderConfig
+    public var openAI: CloudProviderConfig
+    public var anthropic: AnthropicProviderConfig
+    public var google: GoogleProviderConfig
     public var mlxModelID: String
     public var temperature: Double
     public var maxResponseTokens: Int?
 
     public init(
         mode: AIMode = .onDeviceOnly,
-        cloud: CloudProviderConfig = .default,
+        openAI: CloudProviderConfig = .default,
+        anthropic: AnthropicProviderConfig = .default,
+        google: GoogleProviderConfig = .default,
         mlxModelID: String = "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
         temperature: Double = 0.7,
         maxResponseTokens: Int? = nil
     ) {
         self.mode = mode
-        self.cloud = cloud
+        self.openAI = openAI
+        self.anthropic = anthropic
+        self.google = google
         self.mlxModelID = mlxModelID
         self.temperature = temperature
         self.maxResponseTokens = maxResponseTokens
@@ -105,9 +157,10 @@ public struct AISettings: Codable, Hashable, Sendable {
 
     public static let `default` = AISettings()
 
-    /// Cloud routing is possible only when hybrid mode is selected and cloud is explicitly enabled.
+    /// Cloud routing is possible only when hybrid mode is selected and at least
+    /// one cloud provider is explicitly enabled.
     public var allowsCloud: Bool {
-        mode == .hybrid && cloud.isEnabled
+        mode == .hybrid && (openAI.isEnabled || anthropic.isEnabled || google.isEnabled)
     }
 }
 
@@ -321,7 +374,7 @@ public struct ConversationConfiguration: Sendable, Equatable {
 
     public init(
         systemPrompt: String = ConversationConfiguration.defaultSystemPrompt,
-        maxToolRounds: Int = 4,
+        maxToolRounds: Int = 6,
         historyLimit: Int = 24,
         temperature: Double? = nil,
         userMemories: [String] = [],

@@ -215,14 +215,14 @@ struct SteveCoreModelTests {
     func aiSettingsDefaults() {
         let settings = AISettings.default
         #expect(settings.mode == .onDeviceOnly)
-        #expect(settings.cloud.isEnabled == false)
+        #expect(settings.openAI.isEnabled == false)
         #expect(settings.allowsCloud == false)
 
         var hybrid = settings
         hybrid.mode = .hybrid
         #expect(hybrid.allowsCloud == false)
 
-        hybrid.cloud.isEnabled = true
+        hybrid.openAI.isEnabled = true
         #expect(hybrid.allowsCloud == true)
     }
 

@@ -53,6 +53,7 @@
 		<string>podcasts</string>
 		<string>googlechrome</string>
 		<string>x-apple.systempreferences</string>
+		<string>whatsapp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Steve reads and creates calendar events when you ask it to manage your schedule.</string>
@@ -72,6 +73,18 @@
 	<string>Steve reads and creates reminders when you ask it to manage your to-dos.</string>
 	<key>NSRemindersUsageDescription</key>
 	<string>Steve reads and creates reminders when you ask it to manage your to-dos.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Steve reads your step count and medication reminders from HealthKit to show health data when you ask.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Steve writes medication reminder data to HealthKit when you ask.</string>
+	<key>NSHealthClinicalUsageDescription</key>
+	<string>Steve stores medication reminder data in HealthKit to help you track your medications.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Steve uses the camera to scan documents for OCR text extraction when you ask to scan a document.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Steve accesses the photo library to analyze images you select for OCR text extraction.</string>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Steve uses Apple Music to play, pause, and control your music when you ask.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Steve transcribes your speech on device to understand your voice requests.</string>
 	<key>NSSupportsLiveActivities</key>

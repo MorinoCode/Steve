@@ -5,6 +5,7 @@ struct SteveCard<Content: View>: View {
     let title: String
     let systemImage: String
     @ViewBuilder var content: Content
+    @Environment(AppServices.self) private var services
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -14,7 +15,7 @@ struct SteveCard<Content: View>: View {
                     .foregroundStyle(SteveTheme.purple)
                 Text(title)
                     .font(SteveTheme.heading(14))
-                    .foregroundStyle(SteveTheme.text)
+                    .foregroundStyle(SteveTheme.textColor(highContrast: services.highContrastEnabled))
             }
             content
         }
@@ -26,7 +27,7 @@ struct SteveCard<Content: View>: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(SteveTheme.border, lineWidth: 1)
+                .strokeBorder(SteveTheme.border(highContrast: services.highContrastEnabled), lineWidth: 1)
         )
     }
 }

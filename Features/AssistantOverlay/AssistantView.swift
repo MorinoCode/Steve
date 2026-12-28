@@ -4,6 +4,7 @@ import SteveAvatar3D
 #if os(iOS)
 import UIKit
 import PhotosUI
+import Vision
 #elseif os(macOS)
 import AppKit
 import UniformTypeIdentifiers
@@ -15,9 +16,11 @@ struct WaveformView: View {
     var isActive: Bool
     var tint: Color
     var barCount: Int = 5
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !isActive)) { timeline in
+        let animated = isActive && !reduceMotion
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !animated)) { timeline in
             let time = timeline.date.timeIntervalSinceReferenceDate
             HStack(alignment: .center, spacing: 3) {
                 ForEach(0..<barCount, id: \.self) { index in
@@ -46,6 +49,7 @@ struct AssistantView: View {
     @Environment(AssistantViewModel.self) private var assistant
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var draft = ""
     @State private var showClearConfirmation = false
     @State private var showHistory = false
@@ -53,6 +57,7 @@ struct AssistantView: View {
     @State private var showImageModeDialog = false
     #if os(iOS)
     @State private var selectedPhotoItem: PhotosPickerItem?
+    @State private var showDocumentCamera = false
     #elseif os(macOS)
     @State private var showImageImporter = false
     #endif
@@ -92,8 +97,29 @@ struct AssistantView: View {
                             .padding(.top, 8)
                     }
                     inputBar(metrics: metrics)
+                    if services.visualSoundIndicatorsEnabled {
+                        visualSoundIndicatorView
+                    }
                 }
                 .background(background)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 0)
+                        .strokeBorder(
+                            services.visualSoundIndicatorsEnabled &&
+                            (assistant.isSpeaking || assistant.isListening)
+                            ? services.avatarConfig.accentColor.color
+                            : Color.clear,
+                            lineWidth: services.visualSoundIndicatorsEnabled &&
+                            (assistant.isSpeaking || assistant.isListening)
+                            ? 4 : 0
+                        )
+                        .animation(
+                            services.visualSoundIndicatorsEnabled
+                            ? .easeInOut(duration: 0.5).repeatForever(autoreverses: true)
+                            : .none,
+                            value: assistant.isSpeaking || assistant.isListening
+                        )
+                )
 
                 if !services.focusModeEnabled {
                     if assistant.isAvatarPresented {
@@ -101,11 +127,11 @@ struct AssistantView: View {
                             .frame(maxWidth: CGFloat(metrics.transcriptMaxWidth) + 16)
                             .padding(.horizontal, metrics.overlayPadding)
                             .padding(.top, 8)
-                            .transition(.scale(scale: 0.92, anchor: .top).combined(with: .opacity))
+                            .transition(reduceMotion ? .opacity : .scale(scale: 0.92, anchor: .top).combined(with: .opacity))
                     } else {
                         CompanionStageView(
                             controller: services.avatarController,
-                            isAnimated: !services.isUITestMode,
+                            isAnimated: !services.isUITestMode && !reduceMotion,
                             interactive: true,
                             isNight: services.isNightNow
                         )
@@ -116,7 +142,7 @@ struct AssistantView: View {
                     }
                 }
             }
-            .animation(.easeInOut(duration: 0.22), value: assistant.isAvatarPresented)
+            .animation(reduceMotion ? .none : .easeInOut(duration: 0.22), value: assistant.isAvatarPresented)
             .overlay(alignment: .topTrailing) {
                 HStack(spacing: 8) {
                     historyButton
@@ -165,6 +191,18 @@ struct AssistantView: View {
                     assistant.errorMessage = "I couldn't open that image."
                 }
             }
+        }
+        #endif
+        #if os(iOS)
+        .sheet(isPresented: $showDocumentCamera) {
+            DocumentCameraView(
+                onComplete: { recognizedText in
+                    processScannedText(recognizedText)
+                },
+                onCancel: {
+                    showDocumentCamera = false
+                }
+            )
         }
         #endif
         .onAppear {
@@ -335,9 +373,17 @@ struct AssistantView: View {
 
     private func transcriptSection(metrics: AdaptiveLayoutMetrics) -> some View {
         VStack(spacing: 10) {
-            if assistant.messages.isEmpty && assistant.streamingText.isEmpty && assistant.errorMessage == nil {
+            if assistant.messages.isEmpty && assistant.streamingText.isEmpty && assistant.errorMessage == nil && assistant.annotatedImageURL == nil {
                 emptyState
+                quickActions
             }
+#if os(macOS)
+            if let annotatedURL = assistant.annotatedImageURL,
+               let caption = assistant.annotatedImageCaption {
+                AnnotatedImageBubble(url: annotatedURL, caption: caption)
+                    .id("annotated-\(annotatedURL.lastPathComponent)")
+            }
+#endif
             ForEach(assistant.messages) { message in
                 MessageBubble(message: message)
                     .id(message.id)
@@ -361,6 +407,66 @@ struct AssistantView: View {
         .padding(.bottom, 12)
     }
 
+    /// Quick action buttons for common direct commands (weather, calendar, reminders, timer, notes, tasks).
+    private var quickActions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Quick Actions")
+                .font(SteveTheme.label(11))
+                .foregroundStyle(SteveTheme.textDim)
+                .padding(.horizontal, 13)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    quickActionChip(title: "Weather", icon: "cloud.sun.fill", prompt: "weather in Tehran")
+                    quickActionChip(title: "Calendar", icon: "calendar", prompt: "my calendar today")
+                    quickActionChip(title: "Reminders", icon: "checklist", prompt: "my reminders")
+                    quickActionChip(title: "Timer", icon: "timer", prompt: "set timer for 5 minutes")
+                    quickActionChip(title: "Notes", icon: "square.and.pencil", prompt: "my notes")
+                    quickActionChip(title: "Tasks", icon: "checkmark.square", prompt: "my tasks")
+#if canImport(HealthKit) && os(iOS)
+                    quickActionChip(title: "Steps Today", icon: "figure.walk", prompt: "step count today")
+                    quickActionChip(title: "Health Reminder", icon: "heart.text.square", prompt: "remind me to take medicine")
+#endif
+                    quickActionChip(title: "Play Audio", icon: "music.note", prompt: "play audio file")
+                    quickActionChip(title: "Stop Audio", icon: "stop.fill", prompt: "stop audio")
+
+                    // User-defined quick replies
+                    ForEach(QuickRepliesStore.shared.allReplies) { reply in
+                        quickActionChip(title: reply.title, icon: "text.bubble", prompt: reply.prompt)
+                    }
+                }
+                .padding(.horizontal, 13)
+            }
+        }
+    }
+
+    private func quickActionChip(title: String, icon: String, prompt: String) -> some View {
+        Button {
+            assistant.send(prompt: prompt)
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(SteveTheme.purple)
+                Text(title)
+                    .font(SteveTheme.label(11))
+                    .foregroundStyle(SteveTheme.text)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(SteveTheme.panel)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(SteveTheme.border, lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier("quickAction.\(title.lowercased())")
+    }
+
     private var emptyState: some View {
         VStack(spacing: 8) {
             Text("> SYSTEM READY")
@@ -379,6 +485,7 @@ struct AssistantView: View {
         .frame(maxWidth: .infinity)
     }
 
+    /// Shows an inline error banner with a clear user-facing message.
     private func errorBanner(_ message: String) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
@@ -398,6 +505,7 @@ struct AssistantView: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(SteveTheme.warning.opacity(0.45), lineWidth: 1)
         )
+        .accessibilityLabel("Error: \(message)")
     }
 
     /// Explains why Wake Word turned itself off, mirroring the error in Settings.
@@ -526,6 +634,36 @@ struct AssistantView: View {
             .accessibilityLabel(assistant.isListening ? "Stop listening" : "Start listening")
             .accessibilityIdentifier("assistant.mic")
 
+            Button {
+                Task {
+                    do {
+                        try services.voiceMessageRecorder.start(maxDuration: 60)
+                    } catch {
+                        assistant.errorMessage = "Recording failed: \(error.localizedDescription)"
+                    }
+                }
+            } label: {
+                Image(systemName: "waveform.circle")
+                    .font(.system(size: 28))
+                    .foregroundStyle(services.avatarConfig.accentColor.color)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Record voice message")
+            .accessibilityIdentifier("assistant.recordVoice")
+
+#if os(iOS)
+            Button {
+                showDocumentCamera = true
+            } label: {
+                Image(systemName: "doc.viewfinder")
+                    .font(.system(size: 28))
+                    .foregroundStyle(services.avatarConfig.accentColor.color)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Scan document with camera")
+            .accessibilityIdentifier("assistant.cameraScan")
+#endif
+
             TextField("Ask Steve anything…", text: $draft)
                 .textFieldStyle(.plain)
                 .font(SteveTheme.label(13))
@@ -543,6 +681,7 @@ struct AssistantView: View {
                 .focused($inputFocused)
                 .onSubmit(submitDraft)
                 .submitLabel(.send)
+                .accessibilityLabel("Ask Steve")
                 .accessibilityIdentifier("assistant.input")
 
             if assistant.isSpeaking {
@@ -575,6 +714,46 @@ struct AssistantView: View {
                 .fill(SteveTheme.border)
                 .frame(height: 1)
         }
+    }
+
+    /// Flashing border + subtitle overlay for Deaf and hard-of-hearing users.
+    private var visualSoundIndicatorView: some View {
+        VStack(spacing: 8) {
+            if assistant.isSpeaking || assistant.isListening {
+                HStack {
+                    Circle()
+                        .fill(services.avatarConfig.accentColor.color)
+                        .frame(width: 8, height: 8)
+                        .animation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true), value: assistant.isSpeaking || assistant.isListening)
+                    Text(services.visualSoundIndicatorsEnabled
+                        ? (assistant.isSpeaking ? "Steve is speaking…" : "Steve is listening…")
+                        : "")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(services.avatarConfig.accentColor.color)
+                    Spacer()
+                }
+            }
+            if let lastReply = assistant.messages.last(where: { $0.role == .assistant }),
+               services.visualSoundIndicatorsEnabled,
+               !lastReply.content.isEmpty {
+                Text(lastReply.content)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .italic()
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(SteveTheme.panel.opacity(0.95))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(SteveTheme.border, lineWidth: 1)
+        )
     }
 
     @ViewBuilder
@@ -624,9 +803,20 @@ struct AssistantView: View {
         assistant.send(prompt: text)
     }
 
+    /// Processes scanned document text by sending it to the assistant as a user message.
+    private func processScannedText(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            assistant.errorMessage = "No text found in the scanned document."
+            return
+        }
+        let preview = String(trimmed.prefix(200))
+        assistant.send(prompt: "[Scanned document] \(trimmed)")
+    }
+
     private func scrollToBottom(_ proxy: ScrollViewProxy) {
         guard let last = assistant.messages.last?.id else { return }
-        withAnimation(.easeOut(duration: 0.2)) {
+        withAnimation(reduceMotion ? .none : .easeOut(duration: 0.2)) {
             proxy.scrollTo(last, anchor: .bottom)
         }
     }
@@ -717,6 +907,25 @@ struct ConversationHistorySheet: View {
                                 .font(.footnote)
                                 .foregroundStyle(SteveTheme.textDim)
                                 .lineLimit(2)
+                            if !item.topics.isEmpty {
+                                HStack(spacing: 6) {
+                                    ForEach(item.topics, id: \.self) { topic in
+                                        Text(topic.capitalized)
+                                            .font(SteveTheme.label(9))
+                                            .foregroundStyle(SteveTheme.purple)
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(
+                                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                                    .fill(SteveTheme.purple.opacity(0.15))
+                                            )
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                                    .strokeBorder(SteveTheme.purple.opacity(0.4), lineWidth: 1)
+                                            )
+                                    }
+                                }
+                            }
                             Text(item.updatedAt.formatted(date: .abbreviated, time: .shortened))
                                 .font(SteveTheme.label(10))
                                 .foregroundStyle(SteveTheme.textDim)
@@ -802,3 +1011,72 @@ struct MessageBubble: View {
         #endif
     }
 }
+
+#if os(macOS)
+/// Displays an annotated screen image from computer_use annotate_screen.
+/// Shows the numbered bubble overlay with a caption below it.
+struct AnnotatedImageBubble: View {
+    let url: URL
+    let caption: String
+
+    @State private var image: NSImage?
+    @State private var isLoading = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Image(systemName: "rectangle.dashed.badge.record")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(SteveTheme.purple)
+                Text("Annotated Screen")
+                    .font(SteveTheme.label(11))
+                    .foregroundStyle(SteveTheme.textDim)
+                Spacer()
+                Text(caption)
+                    .font(SteveTheme.label(10))
+                    .foregroundStyle(SteveTheme.textDim)
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 13)
+
+            Group {
+                if let image {
+                    Image(nsImage: image)
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(maxWidth: 340, maxHeight: 260)
+                        .cornerRadius(8)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .strokeBorder(SteveTheme.border, lineWidth: 1)
+                        )
+                } else if isLoading {
+                    ProgressView()
+                        .frame(maxWidth: 340, maxHeight: 260)
+                } else {
+                    Text("Image unavailable")
+                        .font(SteveTheme.label(11))
+                        .foregroundStyle(SteveTheme.textDim)
+                        .frame(maxWidth: 340, maxHeight: 260)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 10)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(SteveTheme.panel)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .strokeBorder(SteveTheme.border, lineWidth: 1)
+        )
+        .task(id: url) {
+            isLoading = true
+            image = NSImage(contentsOf: url)
+            isLoading = false
+        }
+    }
+}
+#endif

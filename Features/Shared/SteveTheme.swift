@@ -15,14 +15,38 @@ enum SteveTheme {
     static let textDim = Color(red: 160.0 / 255.0, green: 160.0 / 255.0, blue: 168.0 / 255.0)
     static let warning = Color(red: 1.0, green: 0.72, blue: 0.30)
 
+    /// High contrast variants for accessibility mode.
+    static let highContrastBorder = Color.white
+    static let highContrastText = Color.white
+    static let highContrastTextDim = Color(red: 200.0 / 255.0, green: 200.0 / 255.0, blue: 200.0 / 255.0)
+
+    /// Returns the appropriate border color based on high contrast mode.
+    static func border(highContrast: Bool = false) -> Color {
+        highContrast ? highContrastBorder : SteveTheme.border
+    }
+
+    /// Returns the appropriate text color based on high contrast mode.
+    static func textColor(highContrast: Bool = false) -> Color {
+        highContrast ? highContrastText : SteveTheme.text
+    }
+
+    /// Returns the appropriate dim text color based on high contrast mode.
+    static func textDimColor(highContrast: Bool = false) -> Color {
+        highContrast ? highContrastTextDim : SteveTheme.textDim
+    }
+}
+
+    /// Fixed-size monospaced font for titles. Respects the design's pixel aesthetic.
     static func title(_ size: CGFloat = 20) -> Font {
         .system(size: size, weight: .bold, design: .monospaced)
     }
 
+    /// Fixed-size monospaced font for section headings.
     static func heading(_ size: CGFloat = 15) -> Font {
         .system(size: size, weight: .semibold, design: .monospaced)
     }
 
+    /// Fixed-size monospaced font for labels and small text.
     static func label(_ size: CGFloat = 12) -> Font {
         .system(size: size, weight: .medium, design: .monospaced)
     }

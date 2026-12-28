@@ -15,6 +15,7 @@ struct OnboardingView: View {
     @State private var micAuthorized = false
     @State private var speechStatus: SFSpeechRecognizerAuthorizationStatus = .notDetermined
     @State private var isRequesting = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let stepCount = 4
 
@@ -73,16 +74,25 @@ struct OnboardingView: View {
         HStack {
             if step > 0 {
                 Button("Back") {
-                    withAnimation(.easeInOut(duration: 0.2)) { step -= 1 }
+                    withAnimation(reduceMotion ? .none : .easeInOut(duration: 0.2)) { step -= 1 }
                 }
                 .buttonStyle(.bordered)
                 .buttonBorderShape(.roundedRectangle(radius: 8))
                 .accessibilityIdentifier("onboarding.back")
             }
             Spacer()
+            if step == 0 {
+                Button("Skip") {
+                    onFinish()
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.roundedRectangle(radius: 8))
+                .tint(SteveTheme.textDim)
+                .accessibilityIdentifier("onboarding.skip")
+            }
             if step < stepCount - 1 {
                 Button("Continue") {
-                    withAnimation(.easeInOut(duration: 0.2)) { step += 1 }
+                    withAnimation(reduceMotion ? .none : .easeInOut(duration: 0.2)) { step += 1 }
                 }
                 .buttonStyle(.borderedProminent)
                 .buttonBorderShape(.roundedRectangle(radius: 8))

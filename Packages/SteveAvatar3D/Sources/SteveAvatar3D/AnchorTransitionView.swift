@@ -8,6 +8,7 @@ public struct AnchorTransitionView<Content: View>: View {
     public var edge: AnchorEdge
     public var metrics: AdaptiveLayoutMetrics
     private let content: Content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
         isPresented: Bool,
@@ -33,8 +34,8 @@ public struct AnchorTransitionView<Content: View>: View {
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
-            .animation(.spring(response: 0.55, dampingFraction: 0.78), value: isPresented)
-            .animation(.spring(response: 0.5, dampingFraction: 0.8), value: edge)
+            .animation(reduceMotion ? .none : .spring(response: 0.55, dampingFraction: 0.78), value: isPresented)
+            .animation(reduceMotion ? .none : .spring(response: 0.5, dampingFraction: 0.8), value: edge)
         }
         .allowsHitTesting(false)
     }

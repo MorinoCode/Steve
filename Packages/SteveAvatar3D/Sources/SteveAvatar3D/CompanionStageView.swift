@@ -8,23 +8,29 @@ public struct CompanionStageView: View {
     private let isAnimated: Bool
     private let interactive: Bool
     private let isNight: Bool
+    /// When true, draws a bold white outline around the character for visibility.
+    private let highContrast: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @MainActor
     public init(
         controller: AvatarRigController,
         isAnimated: Bool = true,
         interactive: Bool = true,
-        isNight: Bool = false
+        isNight: Bool = false,
+        highContrast: Bool = false
     ) {
         self.controller = controller
         self.isAnimated = isAnimated
         self.interactive = interactive
         self.isNight = isNight
+        self.highContrast = highContrast
     }
 
     public var body: some View {
+        let animated = isAnimated && !reduceMotion
         GeometryReader { proxy in
-            if isAnimated {
+            if animated {
                 TimelineView(.animation(minimumInterval: 1.0 / 12.0)) { timeline in
                     stage(time: timeline.date.timeIntervalSinceReferenceDate, size: proxy.size)
                 }
@@ -71,7 +77,8 @@ public struct CompanionStageView: View {
                 config: config,
                 time: time,
                 isAnimated: isAnimated,
-                command: controller.commandPose(at: time)
+                command: controller.commandPose(at: time),
+                highContrast: highContrast
             )
             .frame(width: avatarSide, height: avatarSide)
             AvatarEffectOverlay(

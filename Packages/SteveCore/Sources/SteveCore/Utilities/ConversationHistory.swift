@@ -10,6 +10,8 @@ public struct ConversationHistoryItem: Identifiable, Hashable, Sendable {
     public var messages: [ChatMessage]
     public var createdAt: Date
     public var updatedAt: Date
+    /// Auto-inferred topic tags (for example "weather", "calendar").
+    public var topics: [String]
 
     public init(
         id: UUID,
@@ -17,7 +19,8 @@ public struct ConversationHistoryItem: Identifiable, Hashable, Sendable {
         preview: String,
         messages: [ChatMessage],
         createdAt: Date,
-        updatedAt: Date
+        updatedAt: Date,
+        topics: [String] = []
     ) {
         self.id = id
         self.title = title
@@ -25,6 +28,7 @@ public struct ConversationHistoryItem: Identifiable, Hashable, Sendable {
         self.messages = messages
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.topics = topics
     }
 
     public var messageCount: Int {
@@ -47,7 +51,8 @@ public enum ConversationHistorySearch {
         title: String,
         messages: [ChatMessage],
         createdAt: Date,
-        updatedAt: Date
+        updatedAt: Date,
+        topics: [String] = []
     ) -> ConversationHistoryItem {
         let visible = messages.filter { $0.role == .user || $0.role == .assistant }
         let cleanedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -74,7 +79,8 @@ public enum ConversationHistorySearch {
             preview: preview,
             messages: visible,
             createdAt: createdAt,
-            updatedAt: updatedAt
+            updatedAt: updatedAt,
+            topics: topics
         )
     }
 

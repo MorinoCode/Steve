@@ -210,6 +210,9 @@ public enum AvatarPreset: String, CaseIterable, Hashable, Sendable, Identifiable
     case friendAva
     case friendLeo
     case friendMaya
+    case friendZoe
+    case friendKai
+    case friendSora
 
     public var id: String { rawValue }
 
@@ -221,6 +224,9 @@ public enum AvatarPreset: String, CaseIterable, Hashable, Sendable, Identifiable
         case .friendAva: return "Ava"
         case .friendLeo: return "Leo"
         case .friendMaya: return "Maya"
+        case .friendZoe: return "Zoe"
+        case .friendKai: return "Kai"
+        case .friendSora: return "Sora"
         }
     }
 
@@ -232,6 +238,9 @@ public enum AvatarPreset: String, CaseIterable, Hashable, Sendable, Identifiable
         case .friendAva: return "Steve's friend · teal studio look with glasses"
         case .friendLeo: return "Steve's friend · warm amber round look"
         case .friendMaya: return "Steve's friend · silver glass look with aura"
+        case .friendZoe: return "Steve's friend · rose gold round look with halo"
+        case .friendKai: return "Steve's friend · slate blue tall look, matte finish"
+        case .friendSora: return "Steve's friend · warm amber orb look, glossy finish"
         }
     }
 
@@ -308,6 +317,42 @@ public enum AvatarPreset: String, CaseIterable, Hashable, Sendable, Identifiable
                 animationEnergy: 0.65,
                 glowIntensity: 0.8,
                 personaTone: .concise
+            )
+        case .friendZoe:
+            return AvatarConfig(
+                name: "Zoe",
+                headPreset: .round,
+                material: .glossy,
+                primaryColor: .pixelWhite,
+                accentColor: .warmAmber,
+                accessories: [.roundGlasses, .halo],
+                animationEnergy: 0.7,
+                glowIntensity: 0.75,
+                personaTone: .warm
+            )
+        case .friendKai:
+            return AvatarConfig(
+                name: "Kai",
+                headPreset: .tall,
+                material: .matte,
+                primaryColor: .silver,
+                accentColor: .steveTeal,
+                accessories: [.turtleneck],
+                animationEnergy: 0.5,
+                glowIntensity: 0.4,
+                personaTone: .concise
+            )
+        case .friendSora:
+            return AvatarConfig(
+                name: "Sora",
+                headPreset: .orb,
+                material: .glossy,
+                primaryColor: .haloWhite,
+                accentColor: .stevePurple,
+                accessories: [.halo],
+                animationEnergy: 0.6,
+                glowIntensity: 0.65,
+                personaTone: .playful
             )
         }
     }

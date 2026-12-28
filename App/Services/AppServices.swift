@@ -58,10 +58,20 @@ final class AppServices {
     let speechRecognizer: SpeechRecognizer
     let voiceSynthesizer = VoiceSynthesizer()
     let wakeWordDetector = WakeWordDetector()
+    let voiceMessageRecorder = VoiceMessageRecorder()
 
     // MARK: Live Activity
 
     let liveActivity = LiveActivityController()
+
+    /// Local storage for recorded workflows.
+    public let workflowStore: WorkflowStore
+
+    /// Local storage for screen watchers.
+    public let screenWatcherStore: ScreenWatcherStore
+
+    /// Local storage for calendar auto-replies.
+    public let autoReplyStore: AutoReplyStore
 
     // MARK: Action approval
 
@@ -73,6 +83,12 @@ final class AppServices {
     private(set) var onboardingComplete: Bool
     private(set) var providerStatuses: [ProviderStatus] = []
     private(set) var cloudKeySaved = false
+    /// True when any cloud provider API key is saved in the Keychain.
+    var anyCloudKeySaved: Bool {
+        KeychainStore().contains(aiSettings.openAI.apiKeyAccount)
+            || KeychainStore().contains(aiSettings.anthropic.apiKeyAccount)
+            || KeychainStore().contains(aiSettings.google.apiKeyAccount)
+    }
     private(set) var localModelPreparationState: LocalModelPreparationState = .idle
     var pluginStates: [String: Bool] = [:]
     private(set) var asksBeforeActions: Bool
@@ -85,6 +101,32 @@ final class AppServices {
     private(set) var focusModeEnabled: Bool
     private(set) var wakeWordErrorMessage: String?
     private(set) var speechLanguage: SpeechLanguage = .english
+    /// High contrast mode increases border and text contrast for accessibility.
+    private(set) var highContrastEnabled: Bool = false
+    /// Whether local weather alerts are enabled.
+    private(set) var weatherAlertsEnabled: Bool = false
+    /// Active weather alerts loaded from the shared store.
+    private(set) var weatherAlerts: [WeatherAlert] = []
+    /// Persists weather alerts in the shared App Group defaults.
+    let weatherAlertStore: WeatherAlertStore
+    /// Whether location-based reminders are enabled.
+    private(set) var locationTriggersEnabled: Bool = false
+    /// Follow-ups that have a location trigger.
+    private(set) var locationTriggers: [FollowUpItem] = []
+    /// Whether Switch Control support is enabled for switch users.
+    private(set) var switchControlEnabled: Bool = false
+    /// Whether auto-scanning through interactive elements is active.
+    private(set) var switchControlScanningEnabled: Bool = false
+    /// Auto-scan speed in seconds per item.
+    private(set) var switchControlScanSpeed: Double = 2.0
+    /// Current index in the auto-scan sequence.
+    private(set) var switchControlCurrentItemIndex: Int = 0
+    /// Whether visual sound indicators (flashing borders, subtitles) are on.
+    private(set) var visualSoundIndicatorsEnabled: Bool = false
+    /// Whether audio is routed to hearing devices (MFi hearing aids/AirPods).
+    private(set) var hearingAidRoutingEnabled: Bool = false
+    /// Manages location-based trigger monitoring for follow-ups.
+    let locationTriggerManager: LocationTriggerManager
     private(set) var replyLength: ReplyLength = .normal
     private(set) var memories: [MemoryFact] = []
     private(set) var conversationSummaries: [ConversationSummary] = []
@@ -101,6 +143,8 @@ final class AppServices {
     private(set) var computerUseSessionActive: Bool = false
     private(set) var computerUseRemainingSeconds: Int = 0
     private(set) var computerUseRecords: [ComputerUseRecord] = []
+    /// When true, Steve's avatar accessories and colors change with the season.
+    private(set) var seasonalOutfitEnabled: Bool
     private var clearedConversationAt: Date?
     private var proactiveTask: Task<Void, Never>?
     private var syncTask: Task<Void, Never>?
@@ -176,12 +220,17 @@ final class AppServices {
             simulated: uiTestMode
         )
         self.settingsStore = store
+        self.weatherAlertStore = WeatherAlertStore.shared
+        self.locationTriggerManager = LocationTriggerManager.shared
         self.memoryStore = memoryStore
         self.preferencesStore = preferencesStore
         self.routineStore = routineStore
         self.proactiveStore = proactiveStore
         self.stageAppearanceStore = stageAppearanceStore
         self.syncService = syncService
+        self.workflowStore = WorkflowStore.shared
+        self.screenWatcherStore = ScreenWatcherStore.shared
+        self.autoReplyStore = AutoReplyStore.shared
         self.conversationTombstones = conversationTombstones
         self.conversationRemote = conversationRemote
         self.aiSettings = loadedSettings
@@ -191,6 +240,11 @@ final class AppServices {
         self.continueConversation = loadedContinueConversation
         self.desktopCompanionOpacity = uiTestMode ? 1.0 : store.desktopCompanionOpacity
         self.focusModeEnabled = uiTestMode ? false : store.focusModeEnabled
+        self.switchControlEnabled = uiTestMode ? false : store.switchControlEnabled
+        self.switchControlScanningEnabled = uiTestMode ? false : store.switchControlScanningEnabled
+        self.switchControlScanSpeed = uiTestMode ? 2.0 : store.switchControlScanSpeed
+        self.visualSoundIndicatorsEnabled = uiTestMode ? false : store.visualSoundIndicatorsEnabled
+        self.hearingAidRoutingEnabled = uiTestMode ? false : store.hearingAidRoutingEnabled
         self.speechLanguage = loadedLanguage
         self.replyLength = loadedReplyLength
         self.memories = loadedMemories
@@ -202,6 +256,7 @@ final class AppServices {
         self.syncStatus = syncService.status()
         self.stageAppearance = uiTestMode ? .automatic : stageAppearanceStore.load()
         self.clearedConversationAt = uiTestMode ? nil : store.clearedConversationAt
+        self.seasonalOutfitEnabled = uiTestMode ? false : UserDefaults.standard.bool(forKey: "steve.seasonalOutfitEnabled")
         self.computerUseSessionActive = ComputerUseSession.shared.isActive()
         self.computerUseRemainingSeconds = Int(ComputerUseSession.shared.remainingSeconds().rounded(.up))
         self.computerUseRecords = ComputerUseJournal.shared.recentRecords(limit: 20)
@@ -244,6 +299,9 @@ final class AppServices {
             proactiveStore: proactiveStore,
             languageCoachStore: languageCoachStore,
             gamesStore: gamesStore,
+            workflowStore: workflowStore,
+            screenWatcherStore: screenWatcherStore,
+            autoReplyStore: autoReplyStore,
             publishWidgetWeather: !uiTestMode
         ))
         self.toolRegistry = registry
@@ -369,7 +427,7 @@ final class AppServices {
         didBootstrap = true
         loadPluginConfig()
         applyWebSearchEndpoint(settingsStore.webSearchEndpoint, persist: false)
-        cloudKeySaved = isUITestMode ? false : KeychainStore().contains(aiSettings.cloud.apiKeyAccount)
+        cloudKeySaved = isUITestMode ? false : anyCloudKeySaved
         liveActivity.configure(primary: avatarConfig.primaryColor, accent: avatarConfig.accentColor)
         if !isUITestMode {
             // Warm the natural voice in the background so the first reply is quick.
@@ -380,6 +438,8 @@ final class AppServices {
             setupSync()
             startProactiveScheduler()
             refreshComputerUseSessionState()
+            refreshLocationTriggers()
+            setupLocationTriggerManager()
         }
         await refreshProviderStatuses()
         if !isUITestMode {
@@ -391,6 +451,9 @@ final class AppServices {
         }
         if wakeWordEnabled && onboardingComplete {
             startWakeWord()
+        }
+        if seasonalOutfitEnabled && onboardingComplete {
+            applySeasonalOutfit()
         }
     }
 
@@ -472,8 +535,8 @@ final class AppServices {
     func saveCloudSettings(_ config: CloudProviderConfig, apiKey: String?) throws {
         var config = config
         config.baseURL = try CloudEndpoint.normalizeBaseURL(config.baseURL)
-        let previousBaseURL = (try? CloudEndpoint.normalizeBaseURL(aiSettings.cloud.baseURL))
-            ?? aiSettings.cloud.baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        let previousBaseURL = (try? CloudEndpoint.normalizeBaseURL(aiSettings.openAI.baseURL))
+            ?? aiSettings.openAI.baseURL.trimmingCharacters(in: .whitespacesAndNewlines)
         let endpointChanged = previousBaseURL != config.baseURL
         if !isUITestMode {
             let keychain = KeychainStore()
@@ -489,10 +552,46 @@ final class AppServices {
                     try keychain.set(trimmed, for: config.apiKeyAccount)
                 }
             }
-            cloudKeySaved = keychain.contains(config.apiKeyAccount)
+            cloudKeySaved = anyCloudKeySaved
         }
         var updated = aiSettings
-        updated.cloud = config
+        updated.openAI = config
+        updateAISettings(updated)
+    }
+
+    func saveAnthropicSettings(_ config: AnthropicProviderConfig, apiKey: String?) throws {
+        var config = config
+        if !isUITestMode {
+            let keychain = KeychainStore()
+            if let apiKey {
+                let trimmed = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+                if trimmed.isEmpty {
+                    try keychain.delete(config.apiKeyAccount)
+                } else {
+                    try keychain.set(trimmed, for: config.apiKeyAccount)
+                }
+            }
+        }
+        var updated = aiSettings
+        updated.anthropic = config
+        updateAISettings(updated)
+    }
+
+    func saveGoogleSettings(_ config: GoogleProviderConfig, apiKey: String?) throws {
+        var config = config
+        if !isUITestMode {
+            let keychain = KeychainStore()
+            if let apiKey {
+                let trimmed = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+                if trimmed.isEmpty {
+                    try keychain.delete(config.apiKeyAccount)
+                } else {
+                    try keychain.set(trimmed, for: config.apiKeyAccount)
+                }
+            }
+        }
+        var updated = aiSettings
+        updated.google = config
         updateAISettings(updated)
     }
 
@@ -511,7 +610,9 @@ final class AppServices {
 
     func removeCloudKey() {
         if !isUITestMode {
-            try? KeychainStore().delete(aiSettings.cloud.apiKeyAccount)
+            try? KeychainStore().delete(aiSettings.openAI.apiKeyAccount)
+            try? KeychainStore().delete(aiSettings.anthropic.apiKeyAccount)
+            try? KeychainStore().delete(aiSettings.google.apiKeyAccount)
         }
         cloudKeySaved = false
         Task {
@@ -641,6 +742,94 @@ final class AppServices {
             settingsStore.speechLanguage = language
         }
         speechRecognizer.updateLocale(Locale(identifier: language.localeIdentifier))
+    }
+
+    func setHighContrastEnabled(_ enabled: Bool) {
+        highContrastEnabled = enabled
+        if !isUITestMode {
+            settingsStore.highContrastEnabled = enabled
+        }
+    }
+
+    func setWeatherAlertsEnabled(_ enabled: Bool) {
+        weatherAlertsEnabled = enabled
+        weatherAlerts = weatherAlertStore.listAlerts()
+    }
+
+    func setLocationTriggersEnabled(_ enabled: Bool) {
+        locationTriggersEnabled = enabled
+        refreshLocationTriggers()
+        if enabled {
+            locationTriggerManager.startMonitoring()
+        } else {
+            locationTriggerManager.stopMonitoring()
+        }
+    }
+
+    func setSwitchControlEnabled(_ enabled: Bool) {
+        switchControlEnabled = enabled
+        if !isUITestMode {
+            settingsStore.switchControlEnabled = enabled
+        }
+    }
+
+    func setSwitchControlScanningEnabled(_ enabled: Bool) {
+        switchControlScanningEnabled = enabled
+        if !isUITestMode {
+            settingsStore.switchControlScanningEnabled = enabled
+        }
+        if enabled {
+            switchControlCurrentItemIndex = 0
+        }
+    }
+
+    func setSwitchControlScanSpeed(_ speed: Double) {
+        switchControlScanSpeed = max(0.5, min(5.0, speed))
+        if !isUITestMode {
+            settingsStore.switchControlScanSpeed = switchControlScanSpeed
+        }
+    }
+
+    func switchControlAdvance() {
+        switchControlCurrentItemIndex += 1
+    }
+
+    func switchControlActivate() {
+        // Post a notification so the currently scanned view can handle activation.
+        NotificationCenter.default.post(name: .switchControlActivate, object: nil)
+    }
+
+    func setVisualSoundIndicatorsEnabled(_ enabled: Bool) {
+        visualSoundIndicatorsEnabled = enabled
+        if !isUITestMode {
+            settingsStore.visualSoundIndicatorsEnabled = enabled
+        }
+    }
+
+    func setHearingAidRoutingEnabled(_ enabled: Bool) {
+        hearingAidRoutingEnabled = enabled
+        voiceSynthesizer.hearingAidRoutingEnabled = enabled
+        if !isUITestMode {
+            settingsStore.hearingAidRoutingEnabled = enabled
+        }
+    }
+
+    private func refreshLocationTriggers() {
+        let all = ProactiveStore.shared.listFollowUps(includeCompleted: false)
+        locationTriggers = all.filter { $0.hasLocationTrigger }
+    }
+
+    private func setupLocationTriggerManager() {
+        locationTriggerManager.setOnLocationTriggered { [weak self] item in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                // Deliver the follow-up as a spoken announcement
+                self.services.assistant.announceProactive(text: item.text)
+            }
+        }
+        if locationTriggersEnabled {
+            locationTriggerManager.startMonitoring()
+        }
     }
 
     /// Saves facts the user states about themselves (name, preferences,
@@ -992,7 +1181,8 @@ final class AppServices {
                 title: session.title,
                 messages: session.loadMessages(),
                 createdAt: session.createdAt,
-                updatedAt: session.updatedAt
+                updatedAt: session.updatedAt,
+                topics: session.topics
             )
         }
     }
@@ -1020,6 +1210,7 @@ final class AppServices {
         if let firstUser = messages.first(where: { $0.role == .user }), session.title == "Conversation" || session.messagesData.isEmpty {
             session.title = String(firstUser.content.prefix(48))
         }
+        session.topics = inferTopics(from: messages)
         session.store(messages: messages)
         do {
             try context.save()
@@ -1202,7 +1393,9 @@ final class AppServices {
         return [
             AppleFoundationProvider(),
             mlxProvider,
-            CloudBYOKProvider(config: settings.cloud),
+            CloudBYOKProvider(config: settings.openAI),
+            AnthropicProvider(config: settings.anthropic),
+            GoogleProvider(config: settings.google),
         ]
     }
 
@@ -1560,8 +1753,110 @@ final class AppServices {
         }
     }
 
+    /// Local-only usage statistics computed from saved conversations.
+    public var usageStats: UsageStats {
+        UsageStatsStore(modelContainer: modelContainer).computeStats()
+    }
+
     var isNightNow: Bool {
         stageAppearance.isNight(at: Date())
+    }
+
+    /// Toggles seasonal avatar outfit changes on or off and persists the choice.
+    func setSeasonalOutfitEnabled(_ enabled: Bool) {
+        guard seasonalOutfitEnabled != enabled else { return }
+        seasonalOutfitEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: "steve.seasonalOutfitEnabled")
+        if enabled {
+            applySeasonalOutfit()
+        }
+    }
+
+    /// Changes avatar accessories and colors based on the current date when
+    /// seasonal outfits are enabled. Winter (December) gets a halo and cool
+    /// colors; October gets warm amber; summer gets teal; spring gets pastel.
+    private func applySeasonalOutfit() {
+        let month = Calendar.current.component(.month, from: Date())
+        var config = avatarConfig
+        var changed = false
+
+        switch month {
+        case 12, 1, 2: // Winter
+            if !config.hasAccessory(.halo) {
+                config.setAccessory(.halo, enabled: true)
+                changed = true
+            }
+            if config.accentColor != .stevePurpleDeep {
+                config.accentColor = .stevePurpleDeep
+                changed = true
+            }
+            config.glowIntensity = max(config.glowIntensity, 0.8)
+        case 10: // Halloween / Autumn
+            if config.accentColor != .warmAmber {
+                config.accentColor = .warmAmber
+                changed = true
+            }
+            config.glowIntensity = max(config.glowIntensity, 0.7)
+        case 6, 7, 8: // Summer
+            if config.accentColor != .steveTeal {
+                config.accentColor = .steveTeal
+                changed = true
+            }
+            config.glowIntensity = min(config.glowIntensity, 0.5)
+        case 3, 4, 5: // Spring
+            if config.accentColor != .stevePurple {
+                config.accentColor = .stevePurple
+                changed = true
+            }
+            config.glowIntensity = 0.55
+        default:
+            break
+        }
+
+        if changed {
+            config.updatedAt = Date()
+            avatarConfig = config
+            avatarController.updateConfig(config)
+            persistAvatar(config)
+            liveActivity.configure(primary: config.primaryColor, accent: config.accentColor)
+            writeWidgetSnapshot()
+        }
+    }
+
+    /// Infers topic tags from user messages using keyword matching, for
+    /// filtering and labeling in the History browser.
+    private func inferTopics(from messages: [ChatMessage]) -> [String] {
+        let userText = messages
+            .filter { $0.role == .user }
+            .map { $0.content.lowercased() }
+            .joined(separator: " ")
+        guard !userText.isEmpty else { return [] }
+
+        let topicKeywords: [String: [String]] = [
+            "weather": ["weather", "rain", "temperature", "forecast", "هوا", "آب و هوا", "دما", "باران"],
+            "calendar": ["calendar", "event", "meeting", "appointment", "schedule", "تقویم", "جلسه", "یادآوری"],
+            "reminders": ["remind", "reminder", "follow up", "یادم بنداز", "پیگیری"],
+            "timer": ["timer", "alarm", "countdown", "تایمر", "آلارم"],
+            "notes": ["note", "notes", "task", "tasks", "یادداشت", "تسک"],
+            "memory": ["remember", "recall", "forget", "memory", "یادت", "حافظه", "فراموش"],
+            "translation": ["translate", "ترجمه", "conversion", "convert"],
+            "web search": ["search", "google", "look up", "جستجو", "اخبار"],
+            "homekit": ["light", "thermostat", "scene", "چراغ", "ترموستات", "homekit"],
+            "computer use": ["click", "type", "scroll", "screen", "read screen", "computer_use"],
+            "proactive": ["briefing", "follow up", "follow-up", "بریفینگ", "پیگیری"],
+            "games": ["game", "play", "trivia", "rock paper", "بازی", "حدس کلمه"],
+            "vision": ["image", "photo", "screenshot", "vision", "عکس", "تصویر", "اسکرین"],
+            "coding": ["code", "swift", "programming", "script", "کدنویسی", "اسکریپت"],
+            "math": ["calculate", "convert", "how much", "price", "قیمت", "دلار"],
+        ]
+
+        var found: [String] = []
+        for (topic, keywords) in topicKeywords {
+            if keywords.contains { userText.contains($0) } {
+                found.append(topic)
+            }
+        }
+        return found
     }
 }
 

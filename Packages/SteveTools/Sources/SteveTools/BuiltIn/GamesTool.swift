@@ -71,6 +71,91 @@ public struct TriviaQuestion: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
+/// State for a 20 Questions game. Steve thinks of a secret; the user asks
+/// yes/no questions or guesses the answer.
+public struct TwentyQuestionsState: Codable, Hashable, Sendable {
+    public let secret: String
+    public var category: String
+    public var questionsAsked: Int
+    public var maxQuestions: Int
+    public var previousQuestions: [String]
+    public var previousAnswers: [String]
+
+    public init(
+        secret: String,
+        category: String,
+        questionsAsked: Int = 0,
+        maxQuestions: Int = 20,
+        previousQuestions: [String] = [],
+        previousAnswers: [String] = []
+    ) {
+        self.secret = secret
+        self.category = category
+        self.questionsAsked = questionsAsked
+        self.maxQuestions = maxQuestions
+        self.previousQuestions = previousQuestions
+        self.previousAnswers = previousAnswers
+    }
+
+    public var remaining: Int {
+        max(0, maxQuestions - questionsAsked)
+    }
+
+    public var isOver: Bool {
+        questionsAsked >= maxQuestions
+    }
+}
+
+/// State for a Hangman game.
+public struct HangmanState: Codable, Hashable, Sendable {
+    public var word: String
+    public var guessedLetters: [String]
+    public var wrongGuesses: Int
+    public var maxWrong: Int
+    public var startedAt: Date
+
+    public init(
+        word: String,
+        guessedLetters: [String] = [],
+        wrongGuesses: Int = 0,
+        maxWrong: Int = 6,
+        startedAt: Date = Date()
+    ) {
+        self.word = word.lowercased()
+        self.guessedLetters = guessedLetters
+        self.wrongGuesses = wrongGuesses
+        self.maxWrong = max(1, maxWrong)
+        self.startedAt = startedAt
+    }
+
+    public var remainingAttempts: Int {
+        max(0, maxWrong - wrongGuesses)
+    }
+
+    public var maskedWord: String {
+        let guessed = Set(guessedLetters.map { $0.lowercased() })
+        let characters = word.map { character -> String in
+            if character == " " { return " " }
+            return guessed.contains(String(character)) ? String(character) : "_"
+        }
+        return characters.joined(separator: " ")
+    }
+
+    public var wrongLetters: [String] {
+        guessedLetters.filter { letter in
+            guard letter.count == 1 else { return false }
+            return !word.contains(letter.lowercased())
+        }
+    }
+
+    public var isSolved: Bool {
+        let guessed = Set(guessedLetters.map { $0.lowercased() })
+        return word.allSatisfy { character in
+            character == " " || guessed.contains(String(character))
+        }
+    }
+}
+
 /// Saved scores and active game state.
 public struct GamesProgress: Codable, Hashable, Sendable {
     public var score: Int
@@ -85,6 +170,8 @@ public struct GamesProgress: Codable, Hashable, Sendable {
     public var activeWord: WordGuessState?
     public var currentTriviaID: String?
     public var askedTriviaIDs: [String]
+    public var activeTwentyQuestions: TwentyQuestionsState?
+    public var activeHangman: HangmanState?
 
     public init(
         score: Int = 0,
@@ -98,7 +185,9 @@ public struct GamesProgress: Codable, Hashable, Sendable {
         triviaCorrect: Int = 0,
         activeWord: WordGuessState? = nil,
         currentTriviaID: String? = nil,
-        askedTriviaIDs: [String] = []
+        askedTriviaIDs: [String] = [],
+        activeTwentyQuestions: TwentyQuestionsState? = nil,
+        activeHangman: HangmanState? = nil
     ) {
         self.score = score
         self.wins = wins
@@ -112,6 +201,8 @@ public struct GamesProgress: Codable, Hashable, Sendable {
         self.activeWord = activeWord
         self.currentTriviaID = currentTriviaID
         self.askedTriviaIDs = askedTriviaIDs
+        self.activeTwentyQuestions = activeTwentyQuestions
+        self.activeHangman = activeHangman
     }
 }
 
@@ -192,7 +283,7 @@ public final class GamesStore: @unchecked Sendable {
 public struct GamesTool: SteveTool {
     public let id = "games"
     public let name = "games"
-    public let description = "Play short games with the user. Actions: rock_paper_scissors (choice: rock, paper, or scissors), word_guess (start a word game with no guess, guess a letter or word with guess; aliases word_guess_start, word_guess_guess, word_guess_status), trivia (shows the current question or starts one; add answer to check it; add next true or use trivia_next for another question; trivia_list lists categories), score or status. Use when the user wants to play a game, asks for trivia, rock-paper-scissors, a word game, or their game score."
+    public let description = "Play short games with the user. Actions: rock_paper_scissors (choice: rock, paper, or scissors), word_guess (start a word game with no guess, guess a letter or word with guess; aliases word_guess_start, word_guess_guess, word_guess_status), trivia (shows the current question or starts one; add answer to check it; add next true or use trivia_next for another question; trivia_list lists categories), twenty_questions_start (Steve picks a secret; ask yes/no questions), twenty_questions_guess (ask a yes/no question or guess the secret), twenty_questions_status (show current state), hangman_start (start hangman), hangman_guess (guess a letter), hangman_status (show current state), score or status. Use when the user wants to play a game, asks for trivia, rock-paper-scissors, a word game, 20 questions, hangman, or their game score."
 
     public var parametersSchema: ToolJSONSchema {
         .object(
@@ -203,13 +294,16 @@ public struct GamesTool: SteveTool {
                         "rock_paper_scissors", "word_guess", "word_guess_start",
                         "word_guess_guess", "word_guess_status", "trivia",
                         "trivia_answer", "trivia_next", "trivia_list", "score", "status",
+                        "twenty_questions_start", "twenty_questions_guess",
+                        "twenty_questions_status", "hangman_start", "hangman_guess",
+                        "hangman_status",
                     ]
                 ),
                 "choice": .string(
                     "For rock_paper_scissors.",
                     enumValues: ["rock", "paper", "scissors"]
                 ),
-                "guess": .string("For word_guess: one letter or the whole word."),
+                "guess": .string("For word_guess, hangman_guess: one letter or the whole word. For twenty_questions_guess: a yes/no question or the full answer."),
                 "answer": .string("For trivia: the answer choice number, letter, or text."),
                 "next": .boolean("For trivia: true to move to another question."),
                 "id": .string("Optional question id for trivia."),
@@ -288,6 +382,25 @@ public struct GamesTool: SteveTool {
         ),
     ]
 
+    private static let twentyQuestionsBank: [String: String] = [
+        "elephant": "animal",
+        "pizza": "food",
+        "eiffel tower": "place",
+        "guitar": "object",
+        "sun": "nature",
+        "doctor": "person",
+        "diamond": "object",
+        "rainbow": "nature",
+        "library": "place",
+        "chocolate": "food",
+    ]
+
+    private static let hangmanBank: [String] = [
+        "planet", "garden", "rocket", "bridge", "window",
+        "silver", "summer", "winter", "pencil", "monkey",
+        "coffee", "orange", "pocket", "planet", "bridge",
+    ]
+
     private let store: GamesStore
     private let randomIndex: @Sendable (Int) -> Int
     private let now: @Sendable () -> Date
@@ -337,10 +450,22 @@ public struct GamesTool: SteveTool {
             return nextTrivia()
         case "trivia_list":
             return listTrivia()
+        case "twenty_questions_start":
+            return startTwentyQuestions()
+        case "twenty_questions_guess":
+            return twentyQuestionsGuess(arguments)
+        case "twenty_questions_status":
+            return twentyQuestionsStatus()
+        case "hangman_start":
+            return startHangman()
+        case "hangman_guess":
+            return hangmanGuess(arguments)
+        case "hangman_status":
+            return hangmanStatus()
         case "score", "status":
             return scoreStatus()
         default:
-            return .failure("Unknown games action '\(action)'. Use rock_paper_scissors, word_guess, word_guess_start, word_guess_guess, word_guess_status, trivia, trivia_answer, trivia_next, trivia_list, score, or status.")
+            return .failure("Unknown games action '\(action)'. Use rock_paper_scissors, word_guess, word_guess_start, word_guess_guess, word_guess_status, trivia, trivia_answer, trivia_next, trivia_list, twenty_questions_start, twenty_questions_guess, twenty_questions_status, hangman_start, hangman_guess, hangman_status, score, or status.")
         }
     }
 
@@ -718,6 +843,223 @@ public struct GamesTool: SteveTool {
             ]
         )
     }
+
+    // MARK: - 20 Questions
+
+    private func startTwentyQuestions() -> ToolOutput {
+        let keys = Array(Self.twentyQuestionsBank.keys)
+        let secret = keys[normalizedIndex(keys.count)]
+        let category = Self.twentyQuestionsBank[secret] ?? "object"
+        let state = TwentyQuestionsState(secret: secret, category: category)
+        store.update { progress in
+            progress.activeTwentyQuestions = state
+        }
+        return .success(
+            "20 Questions started! I’m thinking of a \(category). Ask me yes/no questions to figure it out. You have \(state.maxQuestions) questions. \(state.remaining) left.",
+            metadata: [
+                "state": "in_progress",
+                "category": category,
+                "questionsLeft": String(state.remaining),
+                "maxQuestions": String(state.maxQuestions),
+            ]
+        )
+    }
+
+    private func twentyQuestionsGuess(_ arguments: [String: SendableValue]) -> ToolOutput {
+        guard let raw = arguments.optionalString("guess") ?? arguments.optionalString("text") else {
+            return .failure("Ask a yes/no question or guess the answer.")
+        }
+        guard let progress = store.load().activeTwentyQuestions else {
+            return .failure("No 20 Questions game in progress. Start one with twenty_questions_start.")
+        }
+        guard !progress.isOver else {
+            return .failure("The game is over. The secret was \(progress.secret). Start a new game with twenty_questions_start.")
+        }
+
+        let input = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let yesWords = ["yes", "yeah", "yep", "y", "true"]
+        let noWords = ["no", "nope", "n", "false"]
+        let isYes = yesWords.contains(input)
+        let isNo = noWords.contains(input)
+
+        let answer: String
+        let secretLower = progress.secret.lowercased()
+
+        // If the user is guessing the whole answer
+        if input == secretLower {
+            let updated = store.update { p in
+                p.activeTwentyQuestions = nil
+                p.score += 1
+                p.wins += 1
+                p.totalGames += 1
+            }
+            return .success(
+                "Correct! The secret was \(progress.secret). You win! Score: \(updated.score).",
+                metadata: ["state": "won", "secret": progress.secret, "score": String(updated.score)]
+            )
+        }
+
+        // Simple heuristic: check for common attribute words
+        if input.contains("is it") || input.contains("does it") || input.contains("can it") {
+            let yesIndicators = ["big", "small", "round", "red", "blue", "green", "hot", "cold",
+                                 "sweet", "sour", "loud", "quiet", "fast", "slow", "old", "new",
+                                 "heavy", "light", "hard", "soft", "wet", "dry", "dark", "bright"]
+            let noIndicators = ["alive", "human", "animal", "plant", "metal", "wood", "plastic"]
+            if yesIndicators.contains(where: { input.contains($0) }) {
+                answer = "Yes"
+            } else if noIndicators.contains(where: { input.contains($0) }) {
+                answer = "No"
+            } else {
+                answer = "I’m not sure — try a different question."
+            }
+        } else if input.contains("is") {
+            answer = "Maybe — try asking more specifically."
+        } else {
+            answer = "I’m not sure — try asking a yes/no question, or guess the answer!"
+        }
+
+        let updatedState = TwentyQuestionsState(
+            secret: progress.secret,
+            category: progress.category,
+            questionsAsked: progress.questionsAsked + 1,
+            maxQuestions: progress.maxQuestions,
+            previousQuestions: progress.previousQuestions + [input],
+            previousAnswers: progress.previousAnswers + [answer]
+        )
+        store.update { progress in
+            progress.activeTwentyQuestions = updatedState
+        }
+
+        let remaining = updatedState.remaining
+        if remaining == 0 {
+            return .success(
+                "\(answer) You’re out of questions! The secret was \(progress.secret). Better luck next time!",
+                metadata: ["state": "lost", "secret": progress.secret, "answer": answer]
+            )
+        }
+        return .success(
+            "\(answer) (\(remaining) question\(remaining == 1 ? "" : "s") left).",
+            metadata: ["state": "in_progress", "answer": answer, "questionsLeft": String(remaining)]
+        )
+    }
+
+    private func twentyQuestionsStatus() -> ToolOutput {
+        guard let progress = store.load().activeTwentyQuestions else {
+            return .success(
+                "No 20 Questions game in progress. Say “start twenty questions” to play.",
+                metadata: ["state": "idle"]
+            )
+        }
+        return .success(
+            "20 Questions: I’m thinking of a \(progress.category). \(progress.questionsAsked)/\(progress.maxQuestions) questions asked, \(progress.remaining) left.",
+            metadata: [
+                "state": "in_progress",
+                "category": progress.category,
+                "questionsAsked": String(progress.questionsAsked),
+                "questionsLeft": String(progress.remaining),
+            ]
+        )
+    }
+
+    // MARK: - Hangman
+
+    private func startHangman() -> ToolOutput {
+        let word = Self.hangmanBank[normalizedIndex(Self.hangmanBank.count)]
+        let state = HangmanState(word: word, startedAt: now())
+        store.update { progress in
+            progress.activeHangman = state
+        }
+        return .success(
+            "Hangman started: \(state.maskedWord) (\(word.count) letters, \(state.maxWrong) wrong guesses allowed). Guess a letter.",
+            metadata: [
+                "state": "in_progress",
+                "masked": state.maskedWord,
+                "letters": String(word.count),
+                "attemptsLeft": String(state.remainingAttempts),
+                "maxWrong": String(state.maxWrong),
+            ]
+        )
+    }
+
+    private func hangmanGuess(_ arguments: [String: SendableValue]) -> ToolOutput {
+        guard let rawGuess = arguments.optionalString("guess") else {
+            return .failure("Guess a letter.")
+        }
+        guard let active = store.load().activeHangman else {
+            return .failure("No hangman game is in progress. Start one with hangman_start.")
+        }
+        let guess = rawGuess.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !guess.isEmpty, guess.count == 1, guess.allSatisfy(\.isLetter) else {
+            return .failure("Guess a single letter.")
+        }
+
+        var updated = active
+        if updated.guessedLetters.contains(guess) {
+            return .success(
+                "You already guessed '\(guess)'. \(updated.maskedWord). \(updated.remainingAttempts) attempts left.",
+                metadata: ["state": "in_progress", "masked": updated.maskedWord, "duplicate": "true"]
+            )
+        }
+        updated.guessedLetters.append(guess)
+        if !updated.word.contains(guess) {
+            updated.wrongGuesses += 1
+        }
+
+        if updated.isSolved {
+            let p = store.update { progress in
+                progress.activeHangman = nil
+                progress.score += 1
+                progress.wins += 1
+                progress.totalGames += 1
+            }
+            return .success(
+                "Correct! The word was \(updated.word). You win! Score: \(p.score).",
+                metadata: ["state": "won", "word": updated.word, "score": String(p.score)]
+            )
+        }
+        if updated.remainingAttempts <= 0 {
+            let p = store.update { progress in
+                progress.activeHangman = nil
+                progress.losses += 1
+                progress.totalGames += 1
+            }
+            return .success(
+                "Out of guesses. The word was \(updated.word). Better luck next time!",
+                metadata: ["state": "lost", "word": updated.word, "score": String(p.score)]
+            )
+        }
+        store.update { progress in
+            progress.activeHangman = updated
+        }
+        return .success(
+            "\(updated.maskedWord). Wrong letters: \(updated.wrongLetters.joined(separator: ", ")). \(updated.remainingAttempts) attempts left.",
+            metadata: [
+                "state": "in_progress",
+                "masked": updated.maskedWord,
+                "attemptsLeft": String(updated.remainingAttempts),
+                "wrongLetters": updated.wrongLetters.joined(separator: ","),
+            ]
+        )
+    }
+
+    private func hangmanStatus() -> ToolOutput {
+        guard let active = store.load().activeHangman else {
+            return .success(
+                "No hangman game in progress. Say “start hangman” to play.",
+                metadata: ["state": "idle"]
+            )
+        }
+        return .success(
+            "Hangman: \(active.maskedWord). Wrong letters: \(active.wrongLetters.joined(separator: ", ")). \(active.remainingAttempts) attempts left.",
+            metadata: [
+                "state": "in_progress",
+                "masked": active.maskedWord,
+                "attemptsLeft": String(active.remainingAttempts),
+            ]
+        )
+    }
+
+    // MARK: - Score and helpers
 
     private func normalizedIndex(_ count: Int) -> Int {
         guard count > 0 else { return 0 }

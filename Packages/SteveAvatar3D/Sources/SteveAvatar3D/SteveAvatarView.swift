@@ -8,21 +8,27 @@ public struct SteveAvatarView: View {
     private let controller: AvatarRigController
     private let isAnimated: Bool
     private let interactive: Bool
+    /// When true, draws a bold white outline around the character for visibility.
+    private let highContrast: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// - Parameters:
     ///   - isAnimated: Pass `false` in UI tests so the continuous render loop
     ///     does not keep XCUITest waiting for the app to become idle.
     ///   - interactive: When `true`, tapping Steve makes him hop.
+    ///   - highContrast: When true, draws a bold outline around the character.
     @MainActor
-    public init(controller: AvatarRigController, isAnimated: Bool = true, interactive: Bool = false) {
+    public init(controller: AvatarRigController, isAnimated: Bool = true, interactive: Bool = false, highContrast: Bool = false) {
         self.controller = controller
         self.isAnimated = isAnimated
         self.interactive = interactive
+        self.highContrast = highContrast
     }
 
     public var body: some View {
+        let animated = isAnimated && !reduceMotion
         Group {
-            if isAnimated {
+            if animated {
                 TimelineView(.animation(minimumInterval: 1.0 / 12.0, paused: isPaused)) { timeline in
                     avatar(time: timeline.date.timeIntervalSinceReferenceDate)
                 }
@@ -65,7 +71,8 @@ public struct SteveAvatarView: View {
                     state: controller.state,
                     config: config,
                     time: sceneTime,
-                    isAnimated: isAnimated
+                    isAnimated: isAnimated,
+                    highContrast: highContrast
                 )
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 AvatarEffectOverlay(

@@ -126,7 +126,7 @@ private final class NoRedirectSessionDelegate: NSObject, URLSessionTaskDelegate,
 public struct CloudBYOKProvider: LLMProvider {
     public let id = "cloud.byok"
     public let displayName = "Cloud (OpenAI-compatible)"
-    public var tier: AITier { .cloudBYOK }
+    public var tier: AITier { .cloudOpenAI }
 
     private let config: CloudProviderConfig
     private let keychain: KeychainStore

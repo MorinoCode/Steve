@@ -43,6 +43,8 @@ public final class ConversationSession {
     public var createdAt: Date = Date.distantPast
     public var updatedAt: Date = Date.distantPast
     public var messagesData: Data = Data()
+    /// Auto-inferred topic tags for the conversation (for example "weather", "calendar", "coding").
+    public var topics: [String] = []
 
     public init() {}
 
@@ -52,6 +54,7 @@ public final class ConversationSession {
         self.createdAt = createdAt
         self.updatedAt = createdAt
         self.messagesData = Data()
+        self.topics = []
     }
 
     public func loadMessages() -> [ChatMessage] {

@@ -648,7 +648,23 @@ final class DesktopCompanionController {
         guard panel == nil else { return }
         let newPanel = DesktopCompanionPanel(size: currentSize)
         newPanel.alphaValue = CGFloat(min(max(services.desktopCompanionOpacity, 0.3), 1.0))
-        let hosting = FirstMouseHostingView(rootView: DesktopCompanionView(model: model))
+        let hosting = FirstMouseHostingView(rootView: DesktopCompanionView(model: model, onDropFiles: { [weak self] urls in
+            guard let self else { return }
+            let imageExtensions = ["png", "jpg", "jpeg", "heic", "webp", "tiff", "bmp"]
+            for url in urls {
+                let fileExtension = url.pathExtension.lowercased()
+                if imageExtensions.contains(fileExtension),
+                   let data = try? Data(contentsOf: url) {
+                    self.services.assistant.sendImage(data: data, mode: .explain)
+                } else if let text = try? String(contentsOf: url, encoding: .utf8) {
+                    let item = SharedIngestItem(kind: .text, text: text, source: "dragDrop")
+                    self.services.assistant.ingest(item)
+                } else {
+                    let item = SharedIngestItem(kind: .link, urlString: url.path, source: "dragDrop")
+                    self.services.assistant.ingest(item)
+                }
+            }
+        }, highContrast: services.highContrastEnabled))
         hosting.wantsLayer = true
         hosting.layer?.backgroundColor = NSColor.clear.cgColor
         hosting.autoresizingMask = [.width, .height]

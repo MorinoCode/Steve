@@ -610,7 +610,9 @@ final class SteveCharacterSceneController {
         time: TimeInterval,
         facingLeft: Bool,
         isWalking: Bool,
-        command: AvatarCommandPose? = nil
+        command: AvatarCommandPose? = nil,
+        mood: Mood = .neutral,
+        highContrast: Bool = false
     ) {
         guard isLoaded else { return }
         if appliedConfig != config {
@@ -794,6 +796,11 @@ final class SteveCharacterSceneController {
             }
         }
 
+        // Mood layer: adjust expression based on current mood.
+        browLift += mood.browLift
+        eyeSquint *= mood.eyeSquint
+        headRoll += mood.headRoll * degree
+
         // Apply the pose.
         characterRoot.position = v3(0, jump + bob, 0)
         let stretch: CGFloat = jump > 0.01 ? 1.025 : 1.0
@@ -838,6 +845,10 @@ public struct SteveCharacterSceneView: View {
     private let facingLeft: Bool
     private let isWalking: Bool
     private let command: AvatarCommandPose?
+    /// Steve's current mood, shaping avatar expressions.
+    private let mood: Mood
+    /// When true, draws a bold white outline around the character for visibility.
+    private let highContrast: Bool
 
     public init(
         pose: PixelStevePose,
@@ -847,7 +858,9 @@ public struct SteveCharacterSceneView: View {
         isAnimated: Bool,
         facingLeft: Bool = false,
         isWalking: Bool = false,
-        command: AvatarCommandPose? = nil
+        command: AvatarCommandPose? = nil,
+        mood: Mood = .neutral,
+        highContrast: Bool = false
     ) {
         self.pose = pose
         self.state = state
@@ -857,6 +870,8 @@ public struct SteveCharacterSceneView: View {
         self.facingLeft = facingLeft
         self.isWalking = isWalking
         self.command = command
+        self.mood = mood
+        self.highContrast = highContrast
     }
 
     public var body: some View {
@@ -882,14 +897,25 @@ public struct SteveCharacterSceneView: View {
                     isAnimated: isAnimated,
                     facingLeft: facingLeft,
                     isWalking: isWalking,
-                    command: command
+                    command: command,
+                    mood: mood
                 )
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .overlay(
+            Group {
+                if highContrast {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .strokeBorder(Color.white, lineWidth: 4)
+                        .padding(4)
+                }
+            }
+        )
     }
+}
 }
 
 #if os(iOS)
@@ -903,6 +929,8 @@ private struct SteveCharacterSceneRepresentable: UIViewRepresentable {
     let facingLeft: Bool
     let isWalking: Bool
     let command: AvatarCommandPose?
+    let mood: Mood
+    let highContrast: Bool
 
     @MainActor
     final class Coordinator {
@@ -947,7 +975,10 @@ private struct SteveCharacterSceneRepresentable: UIViewRepresentable {
             time: time,
             facingLeft: facingLeft,
             isWalking: isWalking,
-            command: command
+            command: command,
+            command: command,
+            mood: mood,
+            highContrast: highContrast
         )
         view.rendersContinuously = isAnimated
     }
@@ -963,6 +994,8 @@ private struct SteveCharacterSceneRepresentable: NSViewRepresentable {
     let facingLeft: Bool
     let isWalking: Bool
     let command: AvatarCommandPose?
+    let mood: Mood
+    let highContrast: Bool
 
     @MainActor
     final class Coordinator {
@@ -1008,7 +1041,9 @@ private struct SteveCharacterSceneRepresentable: NSViewRepresentable {
             time: time,
             facingLeft: facingLeft,
             isWalking: isWalking,
-            command: command
+            command: command,
+            mood: mood,
+            highContrast: highContrast
         )
     }
 }

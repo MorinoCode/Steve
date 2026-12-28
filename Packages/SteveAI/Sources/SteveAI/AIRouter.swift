@@ -73,7 +73,7 @@ public actor AIRouter {
     // MARK: - Routing
 
     private func availability(for provider: any LLMProvider) async -> ProviderAvailability {
-        if provider.tier == .cloudBYOK, !settings.allowsCloud {
+        if [AITier.cloudOpenAI, .cloudAnthropic, .cloudGoogle].contains(provider.tier), !settings.allowsCloud {
             let reason = settings.mode == .onDeviceOnly
                 ? "Off: On-Device Only mode is selected."
                 : "Off: Cloud fallback is disabled."
@@ -86,10 +86,10 @@ public actor AIRouter {
         var apple: [any LLMProvider] = []
         var local: [any LLMProvider] = []
         var cloud: [any LLMProvider] = []
-        for tier in [AITier.appleFoundationModels, .mlxLocal, .cloudBYOK] {
+        for tier in [AITier.appleFoundationModels, .mlxLocal, .cloudOpenAI, .cloudAnthropic, .cloudGoogle] {
             for provider in providers where provider.tier == tier {
                 switch tier {
-                case .cloudBYOK: cloud.append(provider)
+                case .cloudOpenAI, .cloudAnthropic, .cloudGoogle: cloud.append(provider)
                 case .mlxLocal: local.append(provider)
                 case .appleFoundationModels: apple.append(provider)
                 }
@@ -101,7 +101,8 @@ public actor AIRouter {
         let isMultilingual = request.languageHint != nil && request.languageHint != .english
         let onDevice = isMultilingual ? local + apple : apple + local
         // Heavy or overflow prompts prefer the cloud tier when the user enabled it.
-        let isOverflow = request.estimatedPromptTokens() > settings.cloud.overflowTokenThreshold
+        let openAIThreshold = settings.openAI.overflowTokenThreshold
+        let isOverflow = request.estimatedPromptTokens() > openAIThreshold
         let prefersCloud = (isOverflow || isMultilingual) && !cloud.isEmpty
         let ordered = prefersCloud ? cloud + onDevice : onDevice + cloud
 

@@ -678,6 +678,12 @@ public actor ConversationManager {
                 "symbol": .string(symbol),
             ])
 
+        case .healthStepCount:
+            guard has("health_step_counter") else { return nil }
+            return ToolCall(name: "health_step_counter", arguments: [
+                "action": .string("step_count_today"),
+            ])
+
         case .listHomeDevices(let kind):
             guard has("homekit") else { return nil }
             var arguments: [String: SendableValue] = ["action": .string("list_devices")]

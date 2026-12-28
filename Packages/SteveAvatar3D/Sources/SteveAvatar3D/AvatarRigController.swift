@@ -39,6 +39,8 @@ public final class AvatarRigController {
     private var hopStart: TimeInterval?
     @ObservationIgnored private var commandAction: SteveCompanionAction?
     @ObservationIgnored private var commandStartedAt: TimeInterval = 0
+    /// Steve's current mood, which shapes avatar expressions (brow, eyes, head tilt).
+    public private(set) var mood: Mood = .neutral
 
     public init(config: AvatarConfig = .default) {
         self.config = config
@@ -97,6 +99,12 @@ public final class AvatarRigController {
     public func clearCommand() {
         commandAction = nil
         commandStartedAt = 0
+    }
+
+    /// Sets Steve's mood, which shapes avatar expressions (brow, eyes, head tilt).
+    public func setMood(_ mood: Mood) {
+        guard self.mood != mood else { return }
+        self.mood = mood
     }
 
     /// Returns the active command animation and its progress, or `nil` when

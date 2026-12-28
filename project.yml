@@ -53,6 +53,9 @@ targets:
       - target: SteveShare
         embed: true
         platformFilter: iOS
+      - target: SteveWatch
+        embed: true
+        platformFilter: watchOS
     info:
       path: App/Resources/Info.plist
       properties:
@@ -222,6 +225,30 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.steve.assistant.liveactivity
         CODE_SIGN_ENTITLEMENTS: Extensions/SteveLiveActivity/SteveLiveActivity.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+
+  SteveWatch:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: Extensions/SteveWatch
+        excludes:
+          - "SteveWatch.entitlements"
+          - "Info.plist"
+    dependencies:
+      - package: SteveCore
+    info:
+      path: Extensions/SteveWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Steve Watch
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.watchkit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.steve.assistant.watch
+        CODE_SIGN_ENTITLEMENTS: Extensions/SteveWatch/SteveWatch.entitlements
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
         APPLICATION_EXTENSION_API_ONLY: YES

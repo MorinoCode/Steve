@@ -1,5 +1,6 @@
 import Foundation
 import SteveCore
+import SteveVoice
 
 /// Convenience factory for the built-in Steve tools.
 public enum BuiltInTools {
@@ -13,6 +14,9 @@ public enum BuiltInTools {
         proactiveStore: ProactiveStore = .shared,
         languageCoachStore: LanguageCoachStore = .shared,
         gamesStore: GamesStore = .shared,
+        workflowStore: WorkflowStore = .shared,
+        screenWatcherStore: ScreenWatcherStore = .shared,
+        autoReplyStore: AutoReplyStore = .shared,
         publishWidgetWeather: Bool = false
     ) -> [any SteveTool] {
         var tools: [any SteveTool] = [
@@ -32,9 +36,24 @@ public enum BuiltInTools {
             LiveInfoTool(),
             WebSearchTool(),
             VisionTool(),
+            DocumentChatTool(),
+            WeatherAlertTool(),
+            HandoffTool(),
+            HealthKitStepCounter(),
+            HealthKitMedicationReminder(),
+            AudioFilePlayer(),
+            VoiceMessageRecorder(),
+            MultiModalReasoning(),
             LanguageCoachTool(store: languageCoachStore),
             GamesTool(store: gamesStore),
+            ExportConversationTool(),
+            DailyQuestTool(),
+            KnowledgeBaseTool(),
+            MoodTool()
         ]
+        // Workflow recorder needs access to all other tools, so it is added
+        // last after the rest of the tool list is built.
+        tools.append(WorkflowRecorderTool(store: workflowStore, tools: tools))
         // Proactive briefings compose results from the base tools, so it is
         // created after them and receives the same instances.
         tools.append(ProactiveTool(store: proactiveStore, tools: tools))
@@ -47,6 +66,10 @@ public enum BuiltInTools {
         tools.append(CompanionActionTool())
         tools.append(CompanionLookTool())
         tools.append(MacComputerUseTool())
+        tools.append(WindowManagerTool())
+        tools.append(ScreenWatcherTool())
+        tools.append(CalendarAutoReplyTool(store: autoReplyStore))
+        tools.append(SystemStatsTool())
         #endif
         return tools
     }
@@ -70,9 +93,25 @@ public enum BuiltInTools {
             "live_info",
             "web_search",
             "vision",
+            "document_chat",
+            "weather_alert",
+            "handoff",
+            "health_step_counter",
+            "health_medication_reminder",
+            "audio_file_player",
+            "voice_message_recorder",
+            "multi_modal_reasoning",
+            "direct_phone_call",
+            "direct_whatsapp_message",
+            "direct_email_send",
             "proactive",
             "language_coach",
             "games",
+            "export_conversation",
+            "daily_quest",
+            "knowledge_base",
+            "workflow_recorder",
+            "mood"
         ]
         #if canImport(HomeKit)
         ids.append("homekit")
@@ -83,6 +122,10 @@ public enum BuiltInTools {
         ids.append("steve_action")
         ids.append("steve_look")
         ids.append("computer_use")
+        ids.append("window_manager")
+        ids.append("screen_watcher")
+        ids.append("calendar_auto_reply")
+        ids.append("system_stats")
         #endif
         return ids
     }()
